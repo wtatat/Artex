@@ -1,0 +1,51 @@
+# Local configuration and secrets
+config.json
+**/config.json
+.artex-setup.json
+jwt.key
+.env
+.env.*
+!**/.env.example
+*.pem
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Runtime data and logs
+data/
+source/work/
+source/outputs/
+logs/
+*.log
+*.tmp
+*.temp
+
+# Backup and temporary executables
+artex.old.exe
+artex.new.exe
+artex.before-secure-storage.exe
+tools/api-key-fix/artex.fixed.exe
+backup/
+tools/windows-mcp/artex.new.exe
+tools/windows-mcp/backup/
+tools/.download-*/
+
+# Downloaded tools and temporary downloads
+tools/gobuster/
+
+# Development dependencies and build caches
+source/web/node_modules/
+source/web/.next/
+source/web/out/
+source/web/tsconfig.tsbuildinfo
+tools/windows-mcp/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS artifacts
+.DS_Store
+Thumbs.db

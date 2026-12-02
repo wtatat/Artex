@@ -1,0 +1,785 @@
+ARTEX — third-party license notices
+ARTEX is distributed under AGPL-3.0; see LICENSE and source/.
+Dependency license texts supplied with the installed modules are under licenses/.
+The source/web/LICENSE file covers the frontend template.
+PostgreSQL and Docker are downloaded or installed separately and are not in this ZIP.
+Nmap 7.993 and its Npcap driver are downloaded from the official Nmap site and installed separately by setup.exe; their binaries are not in this ZIP. The installer SHA-256 is pinned to the official digest at https://nmap.org/dist/sigs/nmap-7.993-setup.exe.digest.txt.
+Nmap is licensed under the Nmap Public Source License: https://nmap.org/npsl/. The exact license for the installed version is supplied by its installer.
+Npcap has separate license terms: https://github.com/nmap/npcap/blob/master/LICENSE. Keep Npcap installation enabled for raw packet scans.
+Exploit-DB CSV metadata and public PoC source text are retrieved on demand from https://gitlab.com/exploit-database/exploitdb and are not bundled in this ZIP. Individual exploit files retain their original author and license notices.
+Gobuster 3.8.2 is downloaded by setup.exe from https://github.com/OJ/gobuster/releases/tag/v3.8.2 using the pinned Windows x64 ZIP SHA-256 677abe8e56c5455804225ad2264dc6e9981e99673ef3ccd6a2fa2af8a2e92aba. The binary is not in this ZIP. Gobuster is Apache-2.0 licensed; its LICENSE and README are extracted beside the executable in tools/gobuster/.
+
+Go runtime: see licenses/go-runtime/LICENSE
+
+Go modules:
+AWS SDK for Go v2 and its AWS service modules — Apache-2.0, licenses/go/github.com/aws/aws-sdk-go-v2@v1.47.5/LICENSE.txt and NOTICE.txt
+github.com/aws/smithy-go@v1.28.7 — Apache-2.0, licenses/go/github.com/aws/smithy-go@v1.28.7/LICENSE and NOTICE
+github.com/Autumn-27/norma@v0.4.3 — license text not supplied in the installed module; see upstream module repository
+github.com/andybalholm/brotli@v1.2.1 — licenses/go/github.com/andybalholm/brotli@v1.2.1/LICENSE
+github.com/asaskevich/govalidator@v0.0.0-20230301143203-a9d515a09cc2 — licenses/go/github.com/asaskevich/govalidator@v0.0.0-20230301143203-a9d515a09cc2/LICENSE
+github.com/aymerick/douceur@v0.2.0 — licenses/go/github.com/aymerick/douceur@v0.2.0/LICENSE
+github.com/creack/pty@v1.1.24 — licenses/go/github.com/creack/pty@v1.1.24/LICENSE
+github.com/dustin/go-humanize@v1.0.1 — licenses/go/github.com/dustin/go-humanize@v1.0.1/LICENSE
+github.com/gaissmai/bart@v0.26.0 — licenses/go/github.com/gaissmai/bart@v0.26.0/LICENSE
+github.com/golang-jwt/jwt/v5@v5.3.1 — licenses/go/github.com/golang-jwt/jwt/v5@v5.3.1/LICENSE
+github.com/golang/groupcache@v0.0.0-20210331224755-41bb18bfe9da — licenses/go/github.com/golang/groupcache@v0.0.0-20210331224755-41bb18bfe9da/LICENSE
+github.com/google/uuid@v1.6.0 — licenses/go/github.com/google/uuid@v1.6.0/LICENSE
+github.com/gorilla/css@v1.0.1 — licenses/go/github.com/gorilla/css@v1.0.1/LICENSE
+github.com/gorilla/websocket@v1.5.3 — licenses/go/github.com/gorilla/websocket@v1.5.3/LICENSE
+github.com/hinshun/vt10x@v0.0.0-20220301184237-5011da428d02 — licenses/go/github.com/hinshun/vt10x@v0.0.0-20220301184237-5011da428d02/LICENSE
+github.com/jackc/pgpassfile@v1.0.0 — licenses/go/github.com/jackc/pgpassfile@v1.0.0/LICENSE
+github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761 — licenses/go/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761/LICENSE
+github.com/jackc/pgx/v5@v5.10.0 — licenses/go/github.com/jackc/pgx/v5@v5.10.0/LICENSE
+github.com/jackc/puddle/v2@v2.2.2 — licenses/go/github.com/jackc/puddle/v2@v2.2.2/LICENSE
+github.com/klauspost/compress@v1.18.6 — licenses/go/github.com/klauspost/compress@v1.18.6/LICENSE
+github.com/kr/pretty@v0.3.1 — licenses/go/github.com/kr/pretty@v0.3.1/License
+github.com/lqqyt2423/go-mitmproxy@v1.9.2 — licenses/go/github.com/lqqyt2423/go-mitmproxy@v1.9.2/LICENSE
+github.com/mattn/go-isatty@v0.0.20 — licenses/go/github.com/mattn/go-isatty@v0.0.20/LICENSE
+github.com/microcosm-cc/bluemonday@v1.0.27 — licenses/go/github.com/microcosm-cc/bluemonday@v1.0.27/LICENSE.md
+github.com/miekg/dns@v1.1.72 — licenses/go/github.com/miekg/dns@v1.1.72/LICENSE
+github.com/ncruces/go-strftime@v1.0.0 — licenses/go/github.com/ncruces/go-strftime@v1.0.0/LICENSE
+github.com/pkg/errors@v0.9.1 — licenses/go/github.com/pkg/errors@v0.9.1/LICENSE
+github.com/projectdiscovery/blackrock@v0.0.1 — licenses/go/github.com/projectdiscovery/blackrock@v0.0.1/LICENSE.md
+github.com/projectdiscovery/cdncheck@v1.2.13 — licenses/go/github.com/projectdiscovery/cdncheck@v1.2.13/LICENSE.md
+github.com/projectdiscovery/dnsx@v1.2.3 — licenses/go/github.com/projectdiscovery/dnsx@v1.2.3/LICENSE.md
+github.com/projectdiscovery/retryabledns@v1.0.111 — licenses/go/github.com/projectdiscovery/retryabledns@v1.0.111/LICENSE.md
+github.com/projectdiscovery/utils@v0.7.3 — licenses/go/github.com/projectdiscovery/utils@v0.7.3/LICENSE.md
+github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec — licenses/go/github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec/LICENSE
+github.com/saintfish/chardet@v0.0.0-20230101081208-5e3ef4b5456d — licenses/go/github.com/saintfish/chardet@v0.0.0-20230101081208-5e3ef4b5456d/LICENSE
+github.com/satori/go.uuid@v1.2.0 — licenses/go/github.com/satori/go.uuid@v1.2.0/LICENSE
+github.com/sirupsen/logrus@v1.9.4 — licenses/go/github.com/sirupsen/logrus@v1.9.4/LICENSE
+github.com/tidwall/gjson@v1.18.0 — licenses/go/github.com/tidwall/gjson@v1.18.0/LICENSE
+github.com/tidwall/match@v1.2.0 — licenses/go/github.com/tidwall/match@v1.2.0/LICENSE
+github.com/tidwall/pretty@v1.2.1 — licenses/go/github.com/tidwall/pretty@v1.2.1/LICENSE
+github.com/weppos/publicsuffix-go@v0.40.3-0.20250408071509-6074bbe7fd39 — licenses/go/github.com/weppos/publicsuffix-go@v0.40.3-0.20250408071509-6074bbe7fd39/LICENSE.txt
+go.uber.org/atomic@v1.11.0 — licenses/go/go.uber.org/atomic@v1.11.0/LICENSE.txt
+go.uber.org/multierr@v1.11.0 — licenses/go/go.uber.org/multierr@v1.11.0/LICENSE.txt
+golang.org/x/crypto@v0.55.0 — licenses/go/golang.org/x/crypto@v0.55.0/LICENSE
+golang.org/x/exp@v0.0.0-20250106191152-7588d65b2ba8 — licenses/go/golang.org/x/exp@v0.0.0-20250106191152-7588d65b2ba8/LICENSE
+golang.org/x/mod@v0.40.0 — licenses/go/golang.org/x/mod@v0.40.0/LICENSE
+golang.org/x/net@v0.58.0 — licenses/go/golang.org/x/net@v0.58.0/LICENSE
+golang.org/x/sync@v0.22.0 — licenses/go/golang.org/x/sync@v0.22.0/LICENSE
+golang.org/x/sys@v0.47.0 — licenses/go/golang.org/x/sys@v0.47.0/LICENSE
+golang.org/x/text@v0.41.0 — licenses/go/golang.org/x/text@v0.41.0/LICENSE
+golang.org/x/tools@v0.49.0 — licenses/go/golang.org/x/tools@v0.49.0/LICENSE
+gopkg.in/yaml.v3@v3.0.1 — licenses/go/gopkg.in/yaml.v3@v3.0.1/LICENSE, licenses/go/gopkg.in/yaml.v3@v3.0.1/NOTICE
+modernc.org/libc@v1.72.3 — licenses/go/modernc.org/libc@v1.72.3/LICENSE, licenses/go/modernc.org/libc@v1.72.3/LICENSE-3RD-PARTY.md
+modernc.org/mathutil@v1.7.1 — licenses/go/modernc.org/mathutil@v1.7.1/LICENSE
+modernc.org/memory@v1.11.0 — licenses/go/modernc.org/memory@v1.11.0/LICENSE, licenses/go/modernc.org/memory@v1.11.0/LICENSE-GO, licenses/go/modernc.org/memory@v1.11.0/LICENSE-LOGO, licenses/go/modernc.org/memory@v1.11.0/LICENSE-MMAP-GO
+modernc.org/sqlite@v1.52.0 — licenses/go/modernc.org/sqlite@v1.52.0/LICENSE
+
+Frontend dependencies (including build dependencies):
+@alloc/quick-lru@5.2.0 [MIT] — licenses/npm/@alloc/quick-lru/5.2.0/license
+@antv/algorithm@0.1.26 [MIT] — see upstream package repository
+@antv/util@2.0.17 [ISC] — see upstream package repository
+@antv/component@2.1.11 [MIT] — licenses/npm/@antv/component/2.1.11/LICENSE
+@antv/event-emitter@0.1.3 [MIT] — see upstream package repository
+@antv/expr@1.0.2 [MIT] — licenses/npm/@antv/expr/1.0.2/LICENSE
+@antv/g@6.3.1 [MIT] — licenses/npm/@antv/g/6.3.1/LICENSE
+@antv/g-canvas@2.2.0 [MIT] — licenses/npm/@antv/g-canvas/2.2.0/LICENSE
+@antv/g-lite@2.7.0 [MIT] — see upstream package repository
+@antv/g-math@3.1.0 [MIT] — licenses/npm/@antv/g-math/3.1.0/LICENSE
+@antv/g-plugin-dragndrop@2.1.1 [MIT] — licenses/npm/@antv/g-plugin-dragndrop/2.1.1/LICENSE
+@antv/g6@5.1.1 [MIT] — licenses/npm/@antv/g6/5.1.1/LICENSE
+@antv/graphin@3.0.5 [MIT] — licenses/npm/@antv/graphin/3.0.5/LICENSE
+@antv/graphlib@2.0.4 [MIT] — licenses/npm/@antv/graphlib/2.0.4/LICENSE
+@antv/hierarchy@0.7.1 [MIT] — licenses/npm/@antv/hierarchy/0.7.1/LICENSE
+@antv/layout@2.0.0 [MIT] — licenses/npm/@antv/layout/2.0.0/LICENSE
+@antv/scale@0.4.16 [MIT] — licenses/npm/@antv/scale/0.4.16/LICENSE
+@antv/util@3.3.11 [MIT] — licenses/npm/@antv/util/3.3.11/LICENSE
+@antv/vendor@1.0.11 [MIT AND ISC] — licenses/npm/@antv/vendor/1.0.11/LICENSE
+@babel/code-frame@7.29.7 [MIT] — licenses/npm/@babel/code-frame/7.29.7/LICENSE
+@babel/compat-data@7.29.7 [MIT] — licenses/npm/@babel/compat-data/7.29.7/LICENSE
+@babel/core@7.29.7 [MIT] — licenses/npm/@babel/core/7.29.7/LICENSE
+@babel/generator@7.29.7 [MIT] — licenses/npm/@babel/generator/7.29.7/LICENSE
+@babel/helper-annotate-as-pure@7.29.7 [MIT] — licenses/npm/@babel/helper-annotate-as-pure/7.29.7/LICENSE
+@babel/helper-compilation-targets@7.29.7 [MIT] — licenses/npm/@babel/helper-compilation-targets/7.29.7/LICENSE
+@babel/helper-create-class-features-plugin@7.29.7 [MIT] — licenses/npm/@babel/helper-create-class-features-plugin/7.29.7/LICENSE
+@babel/helper-globals@7.29.7 [MIT] — licenses/npm/@babel/helper-globals/7.29.7/LICENSE
+@babel/helper-member-expression-to-functions@7.29.7 [MIT] — licenses/npm/@babel/helper-member-expression-to-functions/7.29.7/LICENSE
+@babel/helper-module-imports@7.29.7 [MIT] — licenses/npm/@babel/helper-module-imports/7.29.7/LICENSE
+@babel/helper-module-transforms@7.29.7 [MIT] — licenses/npm/@babel/helper-module-transforms/7.29.7/LICENSE
+@babel/helper-optimise-call-expression@7.29.7 [MIT] — licenses/npm/@babel/helper-optimise-call-expression/7.29.7/LICENSE
+@babel/helper-plugin-utils@7.29.7 [MIT] — licenses/npm/@babel/helper-plugin-utils/7.29.7/LICENSE
+@babel/helper-replace-supers@7.29.7 [MIT] — licenses/npm/@babel/helper-replace-supers/7.29.7/LICENSE
+@babel/helper-skip-transparent-expression-wrappers@7.29.7 [MIT] — licenses/npm/@babel/helper-skip-transparent-expression-wrappers/7.29.7/LICENSE
+@babel/helper-string-parser@7.29.7 [MIT] — licenses/npm/@babel/helper-string-parser/7.29.7/LICENSE
+@babel/helper-validator-identifier@7.29.7 [MIT] — licenses/npm/@babel/helper-validator-identifier/7.29.7/LICENSE
+@babel/helper-validator-option@7.29.7 [MIT] — licenses/npm/@babel/helper-validator-option/7.29.7/LICENSE
+@babel/helpers@7.29.7 [MIT] — licenses/npm/@babel/helpers/7.29.7/LICENSE
+@babel/parser@7.29.7 [MIT] — licenses/npm/@babel/parser/7.29.7/LICENSE
+@babel/plugin-syntax-jsx@7.29.7 [MIT] — licenses/npm/@babel/plugin-syntax-jsx/7.29.7/LICENSE
+@babel/plugin-syntax-typescript@7.29.7 [MIT] — licenses/npm/@babel/plugin-syntax-typescript/7.29.7/LICENSE
+@babel/plugin-transform-modules-commonjs@7.29.7 [MIT] — licenses/npm/@babel/plugin-transform-modules-commonjs/7.29.7/LICENSE
+@babel/plugin-transform-typescript@7.29.7 [MIT] — licenses/npm/@babel/plugin-transform-typescript/7.29.7/LICENSE
+@babel/preset-typescript@7.29.7 [MIT] — licenses/npm/@babel/preset-typescript/7.29.7/LICENSE
+@babel/runtime@7.29.7 [MIT] — licenses/npm/@babel/runtime/7.29.7/LICENSE
+@babel/template@7.29.7 [MIT] — licenses/npm/@babel/template/7.29.7/LICENSE
+@babel/traverse@7.29.7 [MIT] — licenses/npm/@babel/traverse/7.29.7/LICENSE
+@babel/types@7.29.7 [MIT] — licenses/npm/@babel/types/7.29.7/LICENSE
+@base-ui/react@1.6.0 [MIT] — licenses/npm/@base-ui/react/1.6.0/LICENSE
+@base-ui/utils@0.3.1 [MIT] — licenses/npm/@base-ui/utils/0.3.1/LICENSE
+@biomejs/biome@2.5.1 [MIT OR Apache-2.0] — licenses/npm/@biomejs/biome/2.5.1/LICENSE-APACHE, licenses/npm/@biomejs/biome/2.5.1/LICENSE-MIT
+@biomejs/cli-win32-x64@2.5.1 [MIT OR Apache-2.0] — see upstream package repository
+@cspotcode/source-map-support@0.8.1 [MIT] — licenses/npm/@cspotcode/source-map-support/0.8.1/LICENSE.md
+@jridgewell/trace-mapping@0.3.9 [MIT] — licenses/npm/@cspotcode/source-map-support/@jridgewell/trace-mapping/0.3.9/LICENSE
+@date-fns/tz@1.5.0 [MIT] — licenses/npm/@date-fns/tz/1.5.0/LICENSE.md
+@dnd-kit/accessibility@3.1.1 [MIT] — licenses/npm/@dnd-kit/accessibility/3.1.1/LICENSE
+@dnd-kit/core@6.3.1 [MIT] — licenses/npm/@dnd-kit/core/6.3.1/LICENSE
+@dnd-kit/modifiers@9.0.0 [MIT] — licenses/npm/@dnd-kit/modifiers/9.0.0/LICENSE
+@dnd-kit/sortable@10.0.0 [MIT] — licenses/npm/@dnd-kit/sortable/10.0.0/LICENSE
+@dnd-kit/utilities@3.2.2 [MIT] — licenses/npm/@dnd-kit/utilities/3.2.2/LICENSE
+@dotenvx/dotenvx@1.75.1 [BSD-3-Clause] — licenses/npm/@dotenvx/dotenvx/1.75.1/LICENSE
+commander@11.1.0 [MIT] — licenses/npm/@dotenvx/dotenvx/commander/11.1.0/LICENSE
+define-lazy-prop@2.0.0 [MIT] — licenses/npm/@dotenvx/dotenvx/define-lazy-prop/2.0.0/license
+execa@5.1.1 [MIT] — licenses/npm/@dotenvx/dotenvx/execa/5.1.1/license
+get-stream@6.0.1 [MIT] — licenses/npm/@dotenvx/dotenvx/get-stream/6.0.1/license
+human-signals@2.1.0 [Apache-2.0] — licenses/npm/@dotenvx/dotenvx/human-signals/2.1.0/LICENSE
+is-docker@2.2.1 [MIT] — licenses/npm/@dotenvx/dotenvx/is-docker/2.2.1/license
+is-stream@2.0.1 [MIT] — licenses/npm/@dotenvx/dotenvx/is-stream/2.0.1/license
+is-wsl@2.2.0 [MIT] — licenses/npm/@dotenvx/dotenvx/is-wsl/2.2.0/license
+mimic-fn@2.1.0 [MIT] — licenses/npm/@dotenvx/dotenvx/mimic-fn/2.1.0/license
+npm-run-path@4.0.1 [MIT] — licenses/npm/@dotenvx/dotenvx/npm-run-path/4.0.1/license
+onetime@5.1.2 [MIT] — licenses/npm/@dotenvx/dotenvx/onetime/5.1.2/license
+open@8.4.2 [MIT] — licenses/npm/@dotenvx/dotenvx/open/8.4.2/license
+signal-exit@3.0.7 [ISC] — licenses/npm/@dotenvx/dotenvx/signal-exit/3.0.7/LICENSE.txt
+strip-final-newline@2.0.0 [MIT] — licenses/npm/@dotenvx/dotenvx/strip-final-newline/2.0.0/license
+@dotenvx/primitives@0.8.0 [BSD-3-Clause] — licenses/npm/@dotenvx/primitives/0.8.0/LICENSE
+@emnapi/runtime@1.11.1 [MIT] — licenses/npm/@emnapi/runtime/1.11.1/LICENSE
+@floating-ui/core@1.7.5 [MIT] — licenses/npm/@floating-ui/core/1.7.5/LICENSE
+@floating-ui/dom@1.7.6 [MIT] — licenses/npm/@floating-ui/dom/1.7.6/LICENSE
+@floating-ui/react-dom@2.1.8 [MIT] — licenses/npm/@floating-ui/react-dom/2.1.8/LICENSE
+@floating-ui/utils@0.2.11 [MIT] — licenses/npm/@floating-ui/utils/0.2.11/LICENSE
+@full-ui/headless-calendar@7.0.0 [MIT] — licenses/npm/@full-ui/headless-calendar/7.0.0/LICENSE.md
+@fullcalendar/core@7.0.0 [MIT] — licenses/npm/@fullcalendar/core/7.0.0/LICENSE.md
+@fullcalendar/react@7.0.0 [MIT] — licenses/npm/@fullcalendar/react/7.0.0/LICENSE.md
+@hono/node-server@1.19.14 [MIT] — licenses/npm/@hono/node-server/1.19.14/LICENSE
+@hookform/resolvers@5.4.0 [MIT] — licenses/npm/@hookform/resolvers/5.4.0/LICENSE
+@img/colour@1.1.0 [MIT] — licenses/npm/@img/colour/1.1.0/LICENSE.md
+@img/sharp-win32-x64@0.34.5 [Apache-2.0 AND LGPL-3.0-or-later] — licenses/npm/@img/sharp-win32-x64/0.34.5/LICENSE
+@jridgewell/gen-mapping@0.3.13 [MIT] — licenses/npm/@jridgewell/gen-mapping/0.3.13/LICENSE
+@jridgewell/remapping@2.3.5 [MIT] — licenses/npm/@jridgewell/remapping/2.3.5/LICENSE
+@jridgewell/resolve-uri@3.1.2 [MIT] — licenses/npm/@jridgewell/resolve-uri/3.1.2/LICENSE
+@jridgewell/sourcemap-codec@1.5.5 [MIT] — licenses/npm/@jridgewell/sourcemap-codec/1.5.5/LICENSE
+@jridgewell/trace-mapping@0.3.31 [MIT] — licenses/npm/@jridgewell/trace-mapping/0.3.31/LICENSE
+@modelcontextprotocol/sdk@1.29.0 [MIT] — licenses/npm/@modelcontextprotocol/sdk/1.29.0/LICENSE
+@next/env@16.2.9 [MIT] — see upstream package repository
+@next/swc-win32-x64-msvc@16.2.9 [MIT] — see upstream package repository
+@nodelib/fs.scandir@2.1.5 [MIT] — licenses/npm/@nodelib/fs.scandir/2.1.5/LICENSE
+@nodelib/fs.stat@2.0.5 [MIT] — licenses/npm/@nodelib/fs.stat/2.0.5/LICENSE
+@nodelib/fs.walk@1.2.8 [MIT] — licenses/npm/@nodelib/fs.walk/1.2.8/LICENSE
+@radix-ui/number@1.1.2 [MIT] — licenses/npm/@radix-ui/number/1.1.2/LICENSE
+@radix-ui/primitive@1.1.4 [MIT] — licenses/npm/@radix-ui/primitive/1.1.4/LICENSE
+@radix-ui/react-accessible-icon@1.1.10 [MIT] — licenses/npm/@radix-ui/react-accessible-icon/1.1.10/LICENSE
+@radix-ui/react-accordion@1.2.14 [MIT] — licenses/npm/@radix-ui/react-accordion/1.2.14/LICENSE
+@radix-ui/react-alert-dialog@1.1.17 [MIT] — licenses/npm/@radix-ui/react-alert-dialog/1.1.17/LICENSE
+@radix-ui/react-arrow@1.1.10 [MIT] — licenses/npm/@radix-ui/react-arrow/1.1.10/LICENSE
+@radix-ui/react-aspect-ratio@1.1.10 [MIT] — licenses/npm/@radix-ui/react-aspect-ratio/1.1.10/LICENSE
+@radix-ui/react-avatar@1.2.0 [MIT] — licenses/npm/@radix-ui/react-avatar/1.2.0/LICENSE
+@radix-ui/react-checkbox@1.3.5 [MIT] — licenses/npm/@radix-ui/react-checkbox/1.3.5/LICENSE
+@radix-ui/react-collapsible@1.1.14 [MIT] — licenses/npm/@radix-ui/react-collapsible/1.1.14/LICENSE
+@radix-ui/react-collection@1.1.10 [MIT] — licenses/npm/@radix-ui/react-collection/1.1.10/LICENSE
+@radix-ui/react-compose-refs@1.1.3 [MIT] — licenses/npm/@radix-ui/react-compose-refs/1.1.3/LICENSE
+@radix-ui/react-context@1.1.4 [MIT] — licenses/npm/@radix-ui/react-context/1.1.4/LICENSE
+@radix-ui/react-context-menu@2.3.1 [MIT] — licenses/npm/@radix-ui/react-context-menu/2.3.1/LICENSE
+@radix-ui/react-dialog@1.1.17 [MIT] — licenses/npm/@radix-ui/react-dialog/1.1.17/LICENSE
+@radix-ui/react-direction@1.1.2 [MIT] — licenses/npm/@radix-ui/react-direction/1.1.2/LICENSE
+@radix-ui/react-dismissable-layer@1.1.13 [MIT] — licenses/npm/@radix-ui/react-dismissable-layer/1.1.13/LICENSE
+@radix-ui/react-dropdown-menu@2.1.18 [MIT] — licenses/npm/@radix-ui/react-dropdown-menu/2.1.18/LICENSE
+@radix-ui/react-focus-guards@1.1.4 [MIT] — licenses/npm/@radix-ui/react-focus-guards/1.1.4/LICENSE
+@radix-ui/react-focus-scope@1.1.10 [MIT] — licenses/npm/@radix-ui/react-focus-scope/1.1.10/LICENSE
+@radix-ui/react-form@0.1.10 [MIT] — licenses/npm/@radix-ui/react-form/0.1.10/LICENSE
+@radix-ui/react-hover-card@1.1.17 [MIT] — licenses/npm/@radix-ui/react-hover-card/1.1.17/LICENSE
+@radix-ui/react-id@1.1.2 [MIT] — licenses/npm/@radix-ui/react-id/1.1.2/LICENSE
+@radix-ui/react-label@2.1.10 [MIT] — licenses/npm/@radix-ui/react-label/2.1.10/LICENSE
+@radix-ui/react-menu@2.1.18 [MIT] — licenses/npm/@radix-ui/react-menu/2.1.18/LICENSE
+@radix-ui/react-menubar@1.1.18 [MIT] — licenses/npm/@radix-ui/react-menubar/1.1.18/LICENSE
+@radix-ui/react-navigation-menu@1.2.16 [MIT] — licenses/npm/@radix-ui/react-navigation-menu/1.2.16/LICENSE
+@radix-ui/react-one-time-password-field@0.1.10 [MIT] — licenses/npm/@radix-ui/react-one-time-password-field/0.1.10/LICENSE
+@radix-ui/react-password-toggle-field@0.1.5 [MIT] — licenses/npm/@radix-ui/react-password-toggle-field/0.1.5/LICENSE
+@radix-ui/react-popover@1.1.17 [MIT] — licenses/npm/@radix-ui/react-popover/1.1.17/LICENSE
+@radix-ui/react-popper@1.3.1 [MIT] — licenses/npm/@radix-ui/react-popper/1.3.1/LICENSE
+@radix-ui/react-portal@1.1.12 [MIT] — licenses/npm/@radix-ui/react-portal/1.1.12/LICENSE
+@radix-ui/react-presence@1.1.6 [MIT] — licenses/npm/@radix-ui/react-presence/1.1.6/LICENSE
+@radix-ui/react-primitive@2.1.6 [MIT] — licenses/npm/@radix-ui/react-primitive/2.1.6/LICENSE
+@radix-ui/react-progress@1.1.10 [MIT] — licenses/npm/@radix-ui/react-progress/1.1.10/LICENSE
+@radix-ui/react-radio-group@1.4.1 [MIT] — licenses/npm/@radix-ui/react-radio-group/1.4.1/LICENSE
+@radix-ui/react-roving-focus@1.1.13 [MIT] — licenses/npm/@radix-ui/react-roving-focus/1.1.13/LICENSE
+@radix-ui/react-scroll-area@1.2.12 [MIT] — licenses/npm/@radix-ui/react-scroll-area/1.2.12/LICENSE
+@radix-ui/react-select@2.3.1 [MIT] — licenses/npm/@radix-ui/react-select/2.3.1/LICENSE
+@radix-ui/react-separator@1.1.10 [MIT] — licenses/npm/@radix-ui/react-separator/1.1.10/LICENSE
+@radix-ui/react-slider@1.4.1 [MIT] — licenses/npm/@radix-ui/react-slider/1.4.1/LICENSE
+@radix-ui/react-slot@1.3.0 [MIT] — licenses/npm/@radix-ui/react-slot/1.3.0/LICENSE
+@radix-ui/react-switch@1.3.1 [MIT] — licenses/npm/@radix-ui/react-switch/1.3.1/LICENSE
+@radix-ui/react-tabs@1.1.15 [MIT] — licenses/npm/@radix-ui/react-tabs/1.1.15/LICENSE
+@radix-ui/react-toast@1.2.17 [MIT] — licenses/npm/@radix-ui/react-toast/1.2.17/LICENSE
+@radix-ui/react-toggle@1.1.12 [MIT] — licenses/npm/@radix-ui/react-toggle/1.1.12/LICENSE
+@radix-ui/react-toggle-group@1.1.13 [MIT] — licenses/npm/@radix-ui/react-toggle-group/1.1.13/LICENSE
+@radix-ui/react-toolbar@1.1.13 [MIT] — licenses/npm/@radix-ui/react-toolbar/1.1.13/LICENSE
+@radix-ui/react-tooltip@1.2.10 [MIT] — licenses/npm/@radix-ui/react-tooltip/1.2.10/LICENSE
+@radix-ui/react-use-callback-ref@1.1.2 [MIT] — licenses/npm/@radix-ui/react-use-callback-ref/1.1.2/LICENSE
+@radix-ui/react-use-controllable-state@1.2.3 [MIT] — licenses/npm/@radix-ui/react-use-controllable-state/1.2.3/LICENSE
+@radix-ui/react-use-effect-event@0.0.3 [MIT] — licenses/npm/@radix-ui/react-use-effect-event/0.0.3/LICENSE
+@radix-ui/react-use-escape-keydown@1.1.2 [MIT] — licenses/npm/@radix-ui/react-use-escape-keydown/1.1.2/LICENSE
+@radix-ui/react-use-is-hydrated@0.1.1 [MIT] — licenses/npm/@radix-ui/react-use-is-hydrated/0.1.1/LICENSE
+@radix-ui/react-use-layout-effect@1.1.2 [MIT] — licenses/npm/@radix-ui/react-use-layout-effect/1.1.2/LICENSE
+@radix-ui/react-use-previous@1.1.2 [MIT] — licenses/npm/@radix-ui/react-use-previous/1.1.2/LICENSE
+@radix-ui/react-use-rect@1.1.2 [MIT] — licenses/npm/@radix-ui/react-use-rect/1.1.2/LICENSE
+@radix-ui/react-use-size@1.1.2 [MIT] — licenses/npm/@radix-ui/react-use-size/1.1.2/LICENSE
+@radix-ui/react-visually-hidden@1.2.6 [MIT] — licenses/npm/@radix-ui/react-visually-hidden/1.2.6/LICENSE
+@radix-ui/rect@1.1.2 [MIT] — licenses/npm/@radix-ui/rect/1.1.2/LICENSE
+@reduxjs/toolkit@2.12.0 [MIT] — licenses/npm/@reduxjs/toolkit/2.12.0/LICENSE
+immer@11.1.8 [MIT] — licenses/npm/@reduxjs/toolkit/immer/11.1.8/LICENSE
+@sec-ant/readable-stream@0.4.1 [MIT] — licenses/npm/@sec-ant/readable-stream/0.4.1/LICENSE
+@shadcn/react@0.1.0 [MIT] — see upstream package repository
+@sindresorhus/merge-streams@4.0.0 [MIT] — licenses/npm/@sindresorhus/merge-streams/4.0.0/license
+@standard-schema/spec@1.1.0 [MIT] — licenses/npm/@standard-schema/spec/1.1.0/LICENSE
+@standard-schema/utils@0.3.0 [MIT] — licenses/npm/@standard-schema/utils/0.3.0/LICENSE
+@swc/helpers@0.5.15 [Apache-2.0] — licenses/npm/@swc/helpers/0.5.15/LICENSE
+@tailwindcss/node@4.3.2 [MIT] — licenses/npm/@tailwindcss/node/4.3.2/LICENSE
+@tailwindcss/oxide@4.3.2 [MIT] — licenses/npm/@tailwindcss/oxide/4.3.2/LICENSE
+@tailwindcss/oxide-win32-x64-msvc@4.3.2 [MIT] — licenses/npm/@tailwindcss/oxide-win32-x64-msvc/4.3.2/LICENSE
+@tailwindcss/postcss@4.3.2 [MIT] — licenses/npm/@tailwindcss/postcss/4.3.2/LICENSE
+@tanstack/react-table@8.21.3 [MIT] — licenses/npm/@tanstack/react-table/8.21.3/LICENSE
+@tanstack/table-core@8.21.3 [MIT] — licenses/npm/@tanstack/table-core/8.21.3/LICENSE
+@ts-morph/common@0.27.0 [MIT] — licenses/npm/@ts-morph/common/0.27.0/LICENSE
+@tsconfig/node10@1.0.12 [MIT] — licenses/npm/@tsconfig/node10/1.0.12/LICENSE
+@tsconfig/node12@1.0.11 [MIT] — licenses/npm/@tsconfig/node12/1.0.11/LICENSE
+@tsconfig/node14@1.0.3 [MIT] — licenses/npm/@tsconfig/node14/1.0.3/LICENSE
+@tsconfig/node16@1.0.4 [MIT] — licenses/npm/@tsconfig/node16/1.0.4/LICENSE
+@types/d3-array@3.2.2 [MIT] — licenses/npm/@types/d3-array/3.2.2/LICENSE
+@types/d3-color@3.1.3 [MIT] — licenses/npm/@types/d3-color/3.1.3/LICENSE
+@types/d3-dispatch@3.0.7 [MIT] — licenses/npm/@types/d3-dispatch/3.0.7/LICENSE
+@types/d3-drag@3.0.7 [MIT] — licenses/npm/@types/d3-drag/3.0.7/LICENSE
+@types/d3-dsv@3.0.7 [MIT] — licenses/npm/@types/d3-dsv/3.0.7/LICENSE
+@types/d3-ease@3.0.2 [MIT] — licenses/npm/@types/d3-ease/3.0.2/LICENSE
+@types/d3-fetch@3.0.7 [MIT] — licenses/npm/@types/d3-fetch/3.0.7/LICENSE
+@types/d3-force@3.0.10 [MIT] — licenses/npm/@types/d3-force/3.0.10/LICENSE
+@types/d3-format@3.0.4 [MIT] — licenses/npm/@types/d3-format/3.0.4/LICENSE
+@types/d3-geo@3.1.0 [MIT] — licenses/npm/@types/d3-geo/3.1.0/LICENSE
+@types/d3-hierarchy@3.1.7 [MIT] — licenses/npm/@types/d3-hierarchy/3.1.7/LICENSE
+@types/d3-interpolate@3.0.4 [MIT] — licenses/npm/@types/d3-interpolate/3.0.4/LICENSE
+@types/d3-path@3.1.1 [MIT] — licenses/npm/@types/d3-path/3.1.1/LICENSE
+@types/d3-quadtree@3.0.6 [MIT] — licenses/npm/@types/d3-quadtree/3.0.6/LICENSE
+@types/d3-random@3.0.4 [MIT] — licenses/npm/@types/d3-random/3.0.4/LICENSE
+@types/d3-scale@4.0.9 [MIT] — licenses/npm/@types/d3-scale/4.0.9/LICENSE
+@types/d3-scale-chromatic@3.1.0 [MIT] — licenses/npm/@types/d3-scale-chromatic/3.1.0/LICENSE
+@types/d3-selection@3.0.11 [MIT] — licenses/npm/@types/d3-selection/3.0.11/LICENSE
+@types/d3-shape@3.1.8 [MIT] — licenses/npm/@types/d3-shape/3.1.8/LICENSE
+@types/d3-time@3.0.4 [MIT] — licenses/npm/@types/d3-time/3.0.4/LICENSE
+@types/d3-timer@3.0.2 [MIT] — licenses/npm/@types/d3-timer/3.0.2/LICENSE
+@types/d3-transition@3.0.9 [MIT] — licenses/npm/@types/d3-transition/3.0.9/LICENSE
+@types/d3-zoom@3.0.8 [MIT] — licenses/npm/@types/d3-zoom/3.0.8/LICENSE
+@types/debug@4.1.13 [MIT] — licenses/npm/@types/debug/4.1.13/LICENSE
+@types/estree@1.0.9 [MIT] — licenses/npm/@types/estree/1.0.9/LICENSE
+@types/estree-jsx@1.0.5 [MIT] — licenses/npm/@types/estree-jsx/1.0.5/LICENSE
+@types/geojson@7946.0.16 [MIT] — licenses/npm/@types/geojson/7946.0.16/LICENSE
+@types/hast@3.0.4 [MIT] — licenses/npm/@types/hast/3.0.4/LICENSE
+@types/mdast@4.0.4 [MIT] — licenses/npm/@types/mdast/4.0.4/LICENSE
+@types/ms@2.1.0 [MIT] — licenses/npm/@types/ms/2.1.0/LICENSE
+@types/node@22.20.0 [MIT] — licenses/npm/@types/node/22.20.0/LICENSE
+@types/react@19.2.17 [MIT] — licenses/npm/@types/react/19.2.17/LICENSE
+@types/react-dom@19.2.3 [MIT] — licenses/npm/@types/react-dom/19.2.3/LICENSE
+@types/topojson-client@3.1.5 [MIT] — licenses/npm/@types/topojson-client/3.1.5/LICENSE
+@types/topojson-specification@1.0.5 [MIT] — licenses/npm/@types/topojson-specification/1.0.5/LICENSE
+@types/unist@3.0.3 [MIT] — licenses/npm/@types/unist/3.0.3/LICENSE
+@types/use-sync-external-store@0.0.6 [MIT] — licenses/npm/@types/use-sync-external-store/0.0.6/LICENSE
+@types/validate-npm-package-name@4.0.2 [MIT] — licenses/npm/@types/validate-npm-package-name/4.0.2/LICENSE
+@ungap/structured-clone@1.3.2 [ISC] — licenses/npm/@ungap/structured-clone/1.3.2/LICENSE
+@xyflow/react@12.11.1 [MIT] — licenses/npm/@xyflow/react/12.11.1/LICENSE
+zustand@4.5.7 [MIT] — licenses/npm/@xyflow/react/zustand/4.5.7/LICENSE
+@xyflow/system@0.0.78 [MIT] — licenses/npm/@xyflow/system/0.0.78/LICENSE
+accepts@2.0.0 [MIT] — licenses/npm/accepts/2.0.0/LICENSE
+acorn@8.17.0 [MIT] — licenses/npm/acorn/8.17.0/LICENSE
+acorn-walk@8.3.5 [MIT] — licenses/npm/acorn-walk/8.3.5/LICENSE
+ajv@8.20.0 [MIT] — licenses/npm/ajv/8.20.0/LICENSE
+ajv-formats@3.0.1 [MIT] — licenses/npm/ajv-formats/3.0.1/LICENSE
+ansi-colors@4.1.3 [MIT] — licenses/npm/ansi-colors/4.1.3/LICENSE
+ansi-escapes@7.3.0 [MIT] — licenses/npm/ansi-escapes/7.3.0/license
+ansi-regex@6.2.2 [MIT] — licenses/npm/ansi-regex/6.2.2/license
+ansi-styles@6.2.3 [MIT] — licenses/npm/ansi-styles/6.2.3/license
+arg@4.1.3 [MIT] — licenses/npm/arg/4.1.3/LICENSE.md
+argparse@2.0.1 [Python-2.0] — licenses/npm/argparse/2.0.1/LICENSE
+aria-hidden@1.2.6 [MIT] — licenses/npm/aria-hidden/1.2.6/LICENSE
+ast-types@0.16.1 [MIT] — licenses/npm/ast-types/0.16.1/LICENSE
+atomically@1.7.0 [MIT] — licenses/npm/atomically/1.7.0/LICENSE
+babel-plugin-react-compiler@1.0.0 [MIT] — see upstream package repository
+bail@2.0.2 [MIT] — licenses/npm/bail/2.0.2/license
+balanced-match@4.0.4 [MIT] — licenses/npm/balanced-match/4.0.4/LICENSE.md
+base64-arraybuffer@1.0.2 [MIT] — licenses/npm/base64-arraybuffer/1.0.2/LICENSE
+baseline-browser-mapping@2.10.40 [Apache-2.0] — licenses/npm/baseline-browser-mapping/2.10.40/LICENSE.txt
+body-parser@2.3.0 [MIT] — licenses/npm/body-parser/2.3.0/LICENSE
+content-type@2.0.0 [MIT] — licenses/npm/body-parser/content-type/2.0.0/LICENSE
+brace-expansion@5.0.7 [MIT] — licenses/npm/brace-expansion/5.0.7/LICENSE
+braces@3.0.3 [MIT] — licenses/npm/braces/3.0.3/LICENSE
+browserslist@4.28.4 [MIT] — licenses/npm/browserslist/4.28.4/LICENSE
+bubblesets-js@2.3.4 [MIT] — licenses/npm/bubblesets-js/2.3.4/LICENSE
+bundle-name@4.1.0 [MIT] — licenses/npm/bundle-name/4.1.0/license
+bytes@3.1.2 [MIT] — licenses/npm/bytes/3.1.2/LICENSE
+call-bind-apply-helpers@1.0.2 [MIT] — licenses/npm/call-bind-apply-helpers/1.0.2/LICENSE
+call-bound@1.0.4 [MIT] — licenses/npm/call-bound/1.0.4/LICENSE
+callsites@3.1.0 [MIT] — licenses/npm/callsites/3.1.0/license
+caniuse-lite@1.0.30001799 [CC-BY-4.0] — licenses/npm/caniuse-lite/1.0.30001799/LICENSE
+ccount@2.0.1 [MIT] — licenses/npm/ccount/2.0.1/license
+chalk@5.6.2 [MIT] — licenses/npm/chalk/5.6.2/license
+character-entities@2.0.2 [MIT] — licenses/npm/character-entities/2.0.2/license
+character-entities-html4@2.1.0 [MIT] — licenses/npm/character-entities-html4/2.1.0/license
+character-entities-legacy@3.0.0 [MIT] — licenses/npm/character-entities-legacy/3.0.0/license
+character-reference-invalid@2.0.1 [MIT] — licenses/npm/character-reference-invalid/2.0.1/license
+class-variance-authority@0.7.1 [Apache-2.0] — licenses/npm/class-variance-authority/0.7.1/LICENSE
+classcat@5.0.5 [MIT] — licenses/npm/classcat/5.0.5/LICENSE.md
+cli-cursor@5.0.0 [MIT] — licenses/npm/cli-cursor/5.0.0/license
+cli-spinners@2.9.2 [MIT] — licenses/npm/cli-spinners/2.9.2/license
+cli-truncate@5.2.0 [MIT] — licenses/npm/cli-truncate/5.2.0/license
+client-only@0.0.1 [MIT] — see upstream package repository
+clsx@2.1.1 [MIT] — licenses/npm/clsx/2.1.1/license
+cmdk@1.1.1 [MIT] — licenses/npm/cmdk/1.1.1/LICENSE.md
+code-block-writer@13.0.3 [MIT] — licenses/npm/code-block-writer/13.0.3/LICENSE
+color-name@1.1.4 [MIT] — licenses/npm/color-name/1.1.4/LICENSE
+color-string@1.9.1 [MIT] — licenses/npm/color-string/1.9.1/LICENSE
+colorette@2.0.20 [MIT] — licenses/npm/colorette/2.0.20/LICENSE.md
+comlink@4.4.2 [Apache-2.0] — licenses/npm/comlink/4.4.2/LICENSE
+comma-separated-tokens@2.0.3 [MIT] — licenses/npm/comma-separated-tokens/2.0.3/license
+commander@14.0.3 [MIT] — licenses/npm/commander/14.0.3/LICENSE
+conf@10.2.0 [MIT] — licenses/npm/conf/10.2.0/license
+ajv-formats@2.1.1 [MIT] — licenses/npm/conf/ajv-formats/2.1.1/LICENSE
+json-schema-typed@7.0.3 [BSD-2-Clause] — licenses/npm/conf/json-schema-typed/7.0.3/LICENSE
+mimic-fn@2.1.0 [MIT] — licenses/npm/conf/mimic-fn/2.1.0/license
+onetime@5.1.2 [MIT] — licenses/npm/conf/onetime/5.1.2/license
+semver@7.8.5 [ISC] — licenses/npm/conf/semver/7.8.5/LICENSE
+content-disposition@1.1.0 [MIT] — licenses/npm/content-disposition/1.1.0/LICENSE
+content-type@1.0.5 [MIT] — licenses/npm/content-type/1.0.5/LICENSE
+convert-source-map@2.0.0 [MIT] — licenses/npm/convert-source-map/2.0.0/LICENSE
+cookie@0.7.2 [MIT] — licenses/npm/cookie/0.7.2/LICENSE
+cookie-signature@1.2.2 [MIT] — licenses/npm/cookie-signature/1.2.2/LICENSE
+cors@2.8.6 [MIT] — licenses/npm/cors/2.8.6/LICENSE
+cosmiconfig@9.0.2 [MIT] — licenses/npm/cosmiconfig/9.0.2/LICENSE
+create-require@1.1.1 [MIT] — licenses/npm/create-require/1.1.1/LICENSE
+cross-spawn@7.0.6 [MIT] — licenses/npm/cross-spawn/7.0.6/LICENSE
+isexe@2.0.0 [ISC] — licenses/npm/cross-spawn/isexe/2.0.0/LICENSE
+which@2.0.2 [ISC] — licenses/npm/cross-spawn/which/2.0.2/LICENSE
+css-line-break@2.1.0 [MIT] — licenses/npm/css-line-break/2.1.0/LICENSE
+cssesc@3.0.0 [MIT] — licenses/npm/cssesc/3.0.0/LICENSE-MIT.txt
+csstype@3.2.3 [MIT] — licenses/npm/csstype/3.2.3/LICENSE
+d3-array@3.2.4 [ISC] — licenses/npm/d3-array/3.2.4/LICENSE
+d3-binarytree@1.0.2 [MIT] — licenses/npm/d3-binarytree/1.0.2/LICENSE
+d3-color@3.1.0 [ISC] — licenses/npm/d3-color/3.1.0/LICENSE
+d3-dispatch@3.0.1 [ISC] — licenses/npm/d3-dispatch/3.0.1/LICENSE
+d3-drag@3.0.0 [ISC] — licenses/npm/d3-drag/3.0.0/LICENSE
+d3-dsv@3.0.1 [ISC] — licenses/npm/d3-dsv/3.0.1/LICENSE
+commander@7.2.0 [MIT] — licenses/npm/d3-dsv/commander/7.2.0/LICENSE
+iconv-lite@0.6.3 [MIT] — licenses/npm/d3-dsv/iconv-lite/0.6.3/LICENSE
+d3-ease@3.0.1 [BSD-3-Clause] — licenses/npm/d3-ease/3.0.1/LICENSE
+d3-fetch@3.0.1 [ISC] — licenses/npm/d3-fetch/3.0.1/LICENSE
+d3-force@3.0.0 [ISC] — licenses/npm/d3-force/3.0.0/LICENSE
+d3-force-3d@3.0.6 [MIT] — licenses/npm/d3-force-3d/3.0.6/LICENSE
+d3-format@3.1.2 [ISC] — licenses/npm/d3-format/3.1.2/LICENSE
+d3-geo@3.1.1 [ISC] — licenses/npm/d3-geo/3.1.1/LICENSE
+d3-geo-projection@4.0.0 [ISC] — licenses/npm/d3-geo-projection/4.0.0/LICENSE
+commander@7.2.0 [MIT] — licenses/npm/d3-geo-projection/commander/7.2.0/LICENSE
+d3-hierarchy@3.1.2 [ISC] — licenses/npm/d3-hierarchy/3.1.2/LICENSE
+d3-interpolate@3.0.1 [ISC] — licenses/npm/d3-interpolate/3.0.1/LICENSE
+d3-octree@1.1.0 [MIT] — licenses/npm/d3-octree/1.1.0/LICENSE
+d3-path@3.1.0 [ISC] — licenses/npm/d3-path/3.1.0/LICENSE
+d3-quadtree@3.0.1 [ISC] — licenses/npm/d3-quadtree/3.0.1/LICENSE
+d3-random@3.0.1 [ISC] — licenses/npm/d3-random/3.0.1/LICENSE
+d3-regression@1.3.10 [BSD-3-Clause] — licenses/npm/d3-regression/1.3.10/LICENSE
+d3-scale@4.0.2 [ISC] — licenses/npm/d3-scale/4.0.2/LICENSE
+d3-scale-chromatic@3.1.0 [ISC] — licenses/npm/d3-scale-chromatic/3.1.0/LICENSE
+d3-selection@3.0.0 [ISC] — licenses/npm/d3-selection/3.0.0/LICENSE
+d3-shape@3.2.0 [ISC] — licenses/npm/d3-shape/3.2.0/LICENSE
+d3-time@3.1.0 [ISC] — licenses/npm/d3-time/3.1.0/LICENSE
+d3-time-format@4.1.0 [ISC] — licenses/npm/d3-time-format/4.1.0/LICENSE
+d3-timer@3.0.1 [ISC] — licenses/npm/d3-timer/3.0.1/LICENSE
+d3-transition@3.0.1 [ISC] — licenses/npm/d3-transition/3.0.1/LICENSE
+d3-zoom@3.0.0 [ISC] — licenses/npm/d3-zoom/3.0.0/LICENSE
+dagre@0.8.5 [MIT] — licenses/npm/dagre/0.8.5/LICENSE
+date-fns@4.4.0 [MIT] — licenses/npm/date-fns/4.4.0/LICENSE.md
+debounce-fn@4.0.0 [MIT] — licenses/npm/debounce-fn/4.0.0/license
+debug@4.4.3 [MIT] — licenses/npm/debug/4.4.3/LICENSE
+decimal.js-light@2.5.1 [MIT] — licenses/npm/decimal.js-light/2.5.1/LICENCE.md
+decode-named-character-reference@1.3.0 [MIT] — licenses/npm/decode-named-character-reference/1.3.0/license
+dedent@1.7.2 [MIT] — licenses/npm/dedent/1.7.2/LICENSE.md
+deepmerge@4.3.1 [MIT] — licenses/npm/deepmerge/4.3.1/license.txt
+default-browser@5.5.0 [MIT] — licenses/npm/default-browser/5.5.0/license
+default-browser-id@5.0.1 [MIT] — licenses/npm/default-browser-id/5.0.1/license
+define-lazy-prop@3.0.0 [MIT] — licenses/npm/define-lazy-prop/3.0.0/license
+depd@2.0.0 [MIT] — licenses/npm/depd/2.0.0/LICENSE
+dequal@2.0.3 [MIT] — licenses/npm/dequal/2.0.3/license
+detect-libc@2.1.2 [Apache-2.0] — licenses/npm/detect-libc/2.1.2/LICENSE
+detect-node-es@1.1.0 [MIT] — licenses/npm/detect-node-es/1.1.0/LICENSE
+devlop@1.1.0 [MIT] — licenses/npm/devlop/1.1.0/license
+diff@8.0.4 [BSD-3-Clause] — licenses/npm/diff/8.0.4/LICENSE
+dot-prop@6.0.1 [MIT] — licenses/npm/dot-prop/6.0.1/license
+dotenv@17.4.2 [BSD-2-Clause] — licenses/npm/dotenv/17.4.2/LICENSE
+dunder-proto@1.0.1 [MIT] — licenses/npm/dunder-proto/1.0.1/LICENSE
+ee-first@1.1.1 [MIT] — licenses/npm/ee-first/1.1.1/LICENSE
+electron-to-chromium@1.5.381 [ISC] — licenses/npm/electron-to-chromium/1.5.381/LICENSE
+embla-carousel@8.6.0 [MIT] — see upstream package repository
+embla-carousel-react@8.6.0 [MIT] — see upstream package repository
+embla-carousel-reactive-utils@8.6.0 [MIT] — see upstream package repository
+emoji-regex@10.6.0 [MIT] — licenses/npm/emoji-regex/10.6.0/LICENSE-MIT.txt
+encodeurl@2.0.0 [MIT] — licenses/npm/encodeurl/2.0.0/LICENSE
+enhanced-resolve@5.21.6 [MIT] — licenses/npm/enhanced-resolve/5.21.6/LICENSE
+enquirer@2.4.1 [MIT] — licenses/npm/enquirer/2.4.1/LICENSE
+ansi-regex@5.0.1 [MIT] — licenses/npm/enquirer/ansi-regex/5.0.1/license
+strip-ansi@6.0.1 [MIT] — licenses/npm/enquirer/strip-ansi/6.0.1/license
+env-paths@2.2.1 [MIT] — licenses/npm/env-paths/2.2.1/license
+environment@1.1.0 [MIT] — licenses/npm/environment/1.1.0/license
+error-ex@1.3.4 [MIT] — licenses/npm/error-ex/1.3.4/LICENSE
+es-define-property@1.0.1 [MIT] — licenses/npm/es-define-property/1.0.1/LICENSE
+es-errors@1.3.0 [MIT] — licenses/npm/es-errors/1.3.0/LICENSE
+es-object-atoms@1.1.2 [MIT] — licenses/npm/es-object-atoms/1.1.2/LICENSE
+es-toolkit@1.49.0 [MIT] — licenses/npm/es-toolkit/1.49.0/LICENSE
+escalade@3.2.0 [MIT] — licenses/npm/escalade/3.2.0/license
+escape-html@1.0.3 [MIT] — licenses/npm/escape-html/1.0.3/LICENSE
+escape-string-regexp@5.0.0 [MIT] — licenses/npm/escape-string-regexp/5.0.0/license
+esprima@4.0.1 [BSD-2-Clause] — licenses/npm/esprima/4.0.1/LICENSE.BSD
+estree-util-is-identifier-name@3.0.0 [MIT] — licenses/npm/estree-util-is-identifier-name/3.0.0/license
+etag@1.8.1 [MIT] — licenses/npm/etag/1.8.1/LICENSE
+eventemitter3@5.0.4 [MIT] — licenses/npm/eventemitter3/5.0.4/LICENSE
+eventsource@3.0.7 [MIT] — licenses/npm/eventsource/3.0.7/LICENSE
+eventsource-parser@3.1.0 [MIT] — licenses/npm/eventsource-parser/3.1.0/LICENSE
+execa@9.6.1 [MIT] — licenses/npm/execa/9.6.1/license
+express@5.2.1 [MIT] — licenses/npm/express/5.2.1/LICENSE
+express-rate-limit@8.5.2 [MIT] — licenses/npm/express-rate-limit/8.5.2/license.md
+extend@3.0.2 [MIT] — licenses/npm/extend/3.0.2/LICENSE
+fast-deep-equal@3.1.3 [MIT] — licenses/npm/fast-deep-equal/3.1.3/LICENSE
+fast-glob@3.3.3 [MIT] — licenses/npm/fast-glob/3.3.3/LICENSE
+fast-uri@3.1.3 [BSD-3-Clause] — licenses/npm/fast-uri/3.1.3/LICENSE
+fastq@1.20.1 [ISC] — licenses/npm/fastq/1.20.1/LICENSE
+fdir@6.5.0 [MIT] — licenses/npm/fdir/6.5.0/LICENSE
+fecha@4.2.3 [MIT] — licenses/npm/fecha/4.2.3/LICENSE
+figures@6.1.0 [MIT] — licenses/npm/figures/6.1.0/license
+fill-range@7.1.1 [MIT] — licenses/npm/fill-range/7.1.1/LICENSE
+finalhandler@2.1.1 [MIT] — licenses/npm/finalhandler/2.1.1/LICENSE
+find-up@3.0.0 [MIT] — licenses/npm/find-up/3.0.0/license
+forwarded@0.2.0 [MIT] — licenses/npm/forwarded/0.2.0/LICENSE
+fresh@2.0.0 [MIT] — licenses/npm/fresh/2.0.0/LICENSE
+fs-extra@11.3.6 [MIT] — licenses/npm/fs-extra/11.3.6/LICENSE
+function-bind@1.1.2 [MIT] — licenses/npm/function-bind/1.1.2/LICENSE
+fuzzysort@3.1.0 [MIT] — licenses/npm/fuzzysort/3.1.0/LICENSE
+geist@1.7.2 [SIL OPEN FONT LICENSE] — licenses/npm/geist/1.7.2/LICENSE.txt
+gensync@1.0.0-beta.2 [MIT] — licenses/npm/gensync/1.0.0-beta.2/LICENSE
+get-east-asian-width@1.6.0 [MIT] — licenses/npm/get-east-asian-width/1.6.0/license
+get-intrinsic@1.3.0 [MIT] — licenses/npm/get-intrinsic/1.3.0/LICENSE
+get-nonce@1.0.1 [MIT] — licenses/npm/get-nonce/1.0.1/LICENSE
+get-own-enumerable-keys@1.0.0 [MIT] — licenses/npm/get-own-enumerable-keys/1.0.0/license
+get-proto@1.0.1 [MIT] — licenses/npm/get-proto/1.0.1/LICENSE
+get-stream@9.0.1 [MIT] — licenses/npm/get-stream/9.0.1/license
+gl-matrix@3.4.4 [MIT] — licenses/npm/gl-matrix/3.4.4/LICENSE.md
+glob-parent@5.1.2 [ISC] — licenses/npm/glob-parent/5.1.2/LICENSE
+gopd@1.2.0 [MIT] — licenses/npm/gopd/1.2.0/LICENSE
+graceful-fs@4.2.11 [ISC] — licenses/npm/graceful-fs/4.2.11/LICENSE
+graphlib@2.1.8 [MIT] — licenses/npm/graphlib/2.1.8/LICENSE
+has-symbols@1.1.0 [MIT] — licenses/npm/has-symbols/1.1.0/LICENSE
+hasown@2.0.4 [MIT] — licenses/npm/hasown/2.0.4/LICENSE
+hast-util-to-jsx-runtime@2.3.6 [MIT] — licenses/npm/hast-util-to-jsx-runtime/2.3.6/license
+hast-util-whitespace@3.0.0 [MIT] — licenses/npm/hast-util-whitespace/3.0.0/license
+hono@4.12.27 [MIT] — licenses/npm/hono/4.12.27/LICENSE
+html-url-attributes@3.0.1 [MIT] — licenses/npm/html-url-attributes/3.0.1/license
+html2canvas@1.4.1 [MIT] — licenses/npm/html2canvas/1.4.1/LICENSE
+http-errors@2.0.1 [MIT] — licenses/npm/http-errors/2.0.1/LICENSE
+human-signals@8.0.1 [Apache-2.0] — licenses/npm/human-signals/8.0.1/LICENSE
+husky@9.1.7 [MIT] — licenses/npm/husky/9.1.7/LICENSE
+iconv-lite@0.7.2 [MIT] — licenses/npm/iconv-lite/0.7.2/LICENSE
+ignore@5.3.2 [MIT] — licenses/npm/ignore/5.3.2/LICENSE-MIT
+immer@10.2.0 [MIT] — licenses/npm/immer/10.2.0/LICENSE
+import-fresh@3.3.1 [MIT] — licenses/npm/import-fresh/3.3.1/license
+inherits@2.0.4 [ISC] — licenses/npm/inherits/2.0.4/LICENSE
+inline-style-parser@0.2.7 [MIT] — licenses/npm/inline-style-parser/0.2.7/LICENSE
+input-otp@1.4.2 [MIT] — see upstream package repository
+internmap@2.0.3 [ISC] — licenses/npm/internmap/2.0.3/LICENSE
+ip-address@10.2.0 [MIT] — licenses/npm/ip-address/10.2.0/LICENSE
+ipaddr.js@1.9.1 [MIT] — licenses/npm/ipaddr.js/1.9.1/LICENSE
+is-alphabetical@2.0.1 [MIT] — licenses/npm/is-alphabetical/2.0.1/license
+is-alphanumerical@2.0.1 [MIT] — licenses/npm/is-alphanumerical/2.0.1/license
+is-any-array@3.0.0 [MIT] — licenses/npm/is-any-array/3.0.0/LICENSE
+is-arrayish@0.2.1 [MIT] — licenses/npm/is-arrayish/0.2.1/LICENSE
+is-decimal@2.0.1 [MIT] — licenses/npm/is-decimal/2.0.1/license
+is-docker@3.0.0 [MIT] — licenses/npm/is-docker/3.0.0/license
+is-extglob@2.1.1 [MIT] — licenses/npm/is-extglob/2.1.1/LICENSE
+is-fullwidth-code-point@5.1.0 [MIT] — licenses/npm/is-fullwidth-code-point/5.1.0/license
+is-glob@4.0.3 [MIT] — licenses/npm/is-glob/4.0.3/LICENSE
+is-hexadecimal@2.0.1 [MIT] — licenses/npm/is-hexadecimal/2.0.1/license
+is-in-ssh@1.0.0 [MIT] — licenses/npm/is-in-ssh/1.0.0/license
+is-inside-container@1.0.0 [MIT] — licenses/npm/is-inside-container/1.0.0/license
+is-interactive@2.0.0 [MIT] — licenses/npm/is-interactive/2.0.0/license
+is-number@7.0.0 [MIT] — licenses/npm/is-number/7.0.0/LICENSE
+is-obj@2.0.0 [MIT] — licenses/npm/is-obj/2.0.0/license
+is-plain-obj@4.1.0 [MIT] — licenses/npm/is-plain-obj/4.1.0/license
+is-promise@4.0.0 [MIT] — licenses/npm/is-promise/4.0.0/LICENSE
+is-regexp@3.1.0 [MIT] — licenses/npm/is-regexp/3.1.0/license
+is-stream@4.0.1 [MIT] — licenses/npm/is-stream/4.0.1/license
+is-unicode-supported@2.1.0 [MIT] — licenses/npm/is-unicode-supported/2.1.0/license
+is-wsl@3.1.1 [MIT] — licenses/npm/is-wsl/3.1.1/license
+isexe@3.1.5 [BlueOak-1.0.0] — licenses/npm/isexe/3.1.5/LICENSE.md
+jiti@2.7.0 [MIT] — licenses/npm/jiti/2.7.0/LICENSE
+jose@6.2.3 [MIT] — licenses/npm/jose/6.2.3/LICENSE.md
+js-tokens@4.0.0 [MIT] — licenses/npm/js-tokens/4.0.0/LICENSE
+js-yaml@4.3.0 [MIT] — licenses/npm/js-yaml/4.3.0/LICENSE
+jsesc@3.1.0 [MIT] — licenses/npm/jsesc/3.1.0/LICENSE-MIT.txt
+json-parse-even-better-errors@2.3.1 [MIT] — licenses/npm/json-parse-even-better-errors/2.3.1/LICENSE.md
+json-schema-traverse@1.0.0 [MIT] — licenses/npm/json-schema-traverse/1.0.0/LICENSE
+json-schema-typed@8.0.2 [BSD-2-Clause] — licenses/npm/json-schema-typed/8.0.2/LICENSE.md
+json5@2.2.3 [MIT] — licenses/npm/json5/2.2.3/LICENSE.md
+jsonfile@6.2.1 [MIT] — licenses/npm/jsonfile/6.2.1/LICENSE
+kleur@4.1.5 [MIT] — licenses/npm/kleur/4.1.5/license
+lightningcss@1.32.0 [MPL-2.0] — licenses/npm/lightningcss/1.32.0/LICENSE
+lightningcss-win32-x64-msvc@1.32.0 [MPL-2.0] — licenses/npm/lightningcss-win32-x64-msvc/1.32.0/LICENSE
+lines-and-columns@1.2.4 [MIT] — licenses/npm/lines-and-columns/1.2.4/LICENSE
+lint-staged@16.4.0 [MIT] — licenses/npm/lint-staged/16.4.0/LICENSE
+listr2@9.0.5 [MIT] — licenses/npm/listr2/9.0.5/LICENSE
+locate-path@3.0.0 [MIT] — licenses/npm/locate-path/3.0.0/license
+lodash@4.18.1 [MIT] — licenses/npm/lodash/4.18.1/LICENSE
+log-symbols@6.0.0 [MIT] — licenses/npm/log-symbols/6.0.0/license
+is-unicode-supported@1.3.0 [MIT] — licenses/npm/log-symbols/is-unicode-supported/1.3.0/license
+log-update@6.1.0 [MIT] — licenses/npm/log-update/6.1.0/license
+slice-ansi@7.1.2 [MIT] — licenses/npm/log-update/slice-ansi/7.1.2/license
+longest-streak@3.1.0 [MIT] — licenses/npm/longest-streak/3.1.0/license
+lru-cache@5.1.1 [ISC] — licenses/npm/lru-cache/5.1.1/LICENSE
+lucide-react@1.22.0 [ISC] — licenses/npm/lucide-react/1.22.0/LICENSE
+magic-string@0.30.21 [MIT] — licenses/npm/magic-string/0.30.21/LICENSE
+make-error@1.3.6 [ISC] — licenses/npm/make-error/1.3.6/LICENSE
+markdown-table@3.0.4 [MIT] — licenses/npm/markdown-table/3.0.4/license
+math-intrinsics@1.1.0 [MIT] — licenses/npm/math-intrinsics/1.1.0/LICENSE
+mdast-util-find-and-replace@3.0.2 [MIT] — licenses/npm/mdast-util-find-and-replace/3.0.2/license
+mdast-util-from-markdown@2.0.3 [MIT] — licenses/npm/mdast-util-from-markdown/2.0.3/license
+mdast-util-gfm@3.1.0 [MIT] — licenses/npm/mdast-util-gfm/3.1.0/license
+mdast-util-gfm-autolink-literal@2.0.1 [MIT] — licenses/npm/mdast-util-gfm-autolink-literal/2.0.1/license
+mdast-util-gfm-footnote@2.1.0 [MIT] — licenses/npm/mdast-util-gfm-footnote/2.1.0/license
+mdast-util-gfm-strikethrough@2.0.0 [MIT] — licenses/npm/mdast-util-gfm-strikethrough/2.0.0/license
+mdast-util-gfm-table@2.0.0 [MIT] — licenses/npm/mdast-util-gfm-table/2.0.0/license
+mdast-util-gfm-task-list-item@2.0.0 [MIT] — licenses/npm/mdast-util-gfm-task-list-item/2.0.0/license
+mdast-util-mdx-expression@2.0.1 [MIT] — licenses/npm/mdast-util-mdx-expression/2.0.1/license
+mdast-util-mdx-jsx@3.2.0 [MIT] — licenses/npm/mdast-util-mdx-jsx/3.2.0/license
+mdast-util-mdxjs-esm@2.0.1 [MIT] — licenses/npm/mdast-util-mdxjs-esm/2.0.1/license
+mdast-util-phrasing@4.1.0 [MIT] — licenses/npm/mdast-util-phrasing/4.1.0/license
+mdast-util-to-hast@13.2.1 [MIT] — licenses/npm/mdast-util-to-hast/13.2.1/license
+mdast-util-to-markdown@2.1.2 [MIT] — licenses/npm/mdast-util-to-markdown/2.1.2/license
+mdast-util-to-string@4.0.0 [MIT] — licenses/npm/mdast-util-to-string/4.0.0/license
+media-typer@1.1.0 [MIT] — licenses/npm/media-typer/1.1.0/LICENSE
+merge-descriptors@2.0.0 [MIT] — licenses/npm/merge-descriptors/2.0.0/license
+merge-stream@2.0.0 [MIT] — licenses/npm/merge-stream/2.0.0/LICENSE
+merge2@1.4.1 [MIT] — licenses/npm/merge2/1.4.1/LICENSE
+micromark@4.0.2 [MIT] — licenses/npm/micromark/4.0.2/license
+micromark-core-commonmark@2.0.3 [MIT] — licenses/npm/micromark-core-commonmark/2.0.3/license
+micromark-extension-gfm@3.0.0 [MIT] — licenses/npm/micromark-extension-gfm/3.0.0/license
+micromark-extension-gfm-autolink-literal@2.1.0 [MIT] — licenses/npm/micromark-extension-gfm-autolink-literal/2.1.0/license
+micromark-extension-gfm-footnote@2.1.0 [MIT] — licenses/npm/micromark-extension-gfm-footnote/2.1.0/license
+micromark-extension-gfm-strikethrough@2.1.0 [MIT] — licenses/npm/micromark-extension-gfm-strikethrough/2.1.0/license
+micromark-extension-gfm-table@2.1.1 [MIT] — licenses/npm/micromark-extension-gfm-table/2.1.1/license
+micromark-extension-gfm-tagfilter@2.0.0 [MIT] — licenses/npm/micromark-extension-gfm-tagfilter/2.0.0/license
+micromark-extension-gfm-task-list-item@2.1.0 [MIT] — licenses/npm/micromark-extension-gfm-task-list-item/2.1.0/license
+micromark-factory-destination@2.0.1 [MIT] — licenses/npm/micromark-factory-destination/2.0.1/license
+micromark-factory-label@2.0.1 [MIT] — licenses/npm/micromark-factory-label/2.0.1/license
+micromark-factory-space@2.0.1 [MIT] — licenses/npm/micromark-factory-space/2.0.1/license
+micromark-factory-title@2.0.1 [MIT] — licenses/npm/micromark-factory-title/2.0.1/license
+micromark-factory-whitespace@2.0.1 [MIT] — licenses/npm/micromark-factory-whitespace/2.0.1/license
+micromark-util-character@2.1.1 [MIT] — licenses/npm/micromark-util-character/2.1.1/license
+micromark-util-chunked@2.0.1 [MIT] — licenses/npm/micromark-util-chunked/2.0.1/license
+micromark-util-classify-character@2.0.1 [MIT] — licenses/npm/micromark-util-classify-character/2.0.1/license
+micromark-util-combine-extensions@2.0.1 [MIT] — licenses/npm/micromark-util-combine-extensions/2.0.1/license
+micromark-util-decode-numeric-character-reference@2.0.2 [MIT] — licenses/npm/micromark-util-decode-numeric-character-reference/2.0.2/license
+micromark-util-decode-string@2.0.1 [MIT] — licenses/npm/micromark-util-decode-string/2.0.1/license
+micromark-util-encode@2.0.1 [MIT] — licenses/npm/micromark-util-encode/2.0.1/license
+micromark-util-html-tag-name@2.0.1 [MIT] — licenses/npm/micromark-util-html-tag-name/2.0.1/license
+micromark-util-normalize-identifier@2.0.1 [MIT] — licenses/npm/micromark-util-normalize-identifier/2.0.1/license
+micromark-util-resolve-all@2.0.1 [MIT] — licenses/npm/micromark-util-resolve-all/2.0.1/license
+micromark-util-sanitize-uri@2.0.1 [MIT] — licenses/npm/micromark-util-sanitize-uri/2.0.1/license
+micromark-util-subtokenize@2.1.0 [MIT] — licenses/npm/micromark-util-subtokenize/2.1.0/license
+micromark-util-symbol@2.0.1 [MIT] — licenses/npm/micromark-util-symbol/2.0.1/license
+micromark-util-types@2.0.2 [MIT] — licenses/npm/micromark-util-types/2.0.2/license
+micromatch@4.0.8 [MIT] — licenses/npm/micromatch/4.0.8/LICENSE
+picomatch@2.3.2 [MIT] — licenses/npm/micromatch/picomatch/2.3.2/LICENSE
+mime-db@1.54.0 [MIT] — licenses/npm/mime-db/1.54.0/LICENSE
+mime-types@3.0.2 [MIT] — licenses/npm/mime-types/3.0.2/LICENSE
+mimic-fn@3.1.0 [MIT] — licenses/npm/mimic-fn/3.1.0/license
+mimic-function@5.0.1 [MIT] — licenses/npm/mimic-function/5.0.1/license
+minimatch@10.2.5 [BlueOak-1.0.0] — licenses/npm/minimatch/10.2.5/LICENSE.md
+minimist@1.2.8 [MIT] — licenses/npm/minimist/1.2.8/LICENSE
+ml-array-max@2.0.0 [MIT] — licenses/npm/ml-array-max/2.0.0/LICENSE
+ml-array-min@2.0.0 [MIT] — licenses/npm/ml-array-min/2.0.0/LICENSE
+ml-array-rescale@2.0.0 [MIT] — licenses/npm/ml-array-rescale/2.0.0/LICENSE
+ml-matrix@6.14.0 [MIT] — licenses/npm/ml-matrix/6.14.0/LICENSE
+ms@2.1.3 [MIT] — licenses/npm/ms/2.1.3/license.md
+nanoid@3.3.15 [MIT] — licenses/npm/nanoid/3.3.15/LICENSE
+negotiator@1.0.0 [MIT] — licenses/npm/negotiator/1.0.0/LICENSE
+next@16.2.9 [MIT] — licenses/npm/next/16.2.9/license.md
+next-themes@0.4.6 [MIT] — licenses/npm/next-themes/0.4.6/license.md
+postcss@8.4.31 [MIT] — licenses/npm/next/postcss/8.4.31/LICENSE
+node-releases@2.0.50 [MIT] — licenses/npm/node-releases/2.0.50/LICENSE
+npm-run-path@6.0.0 [MIT] — licenses/npm/npm-run-path/6.0.0/license
+path-key@4.0.0 [MIT] — licenses/npm/npm-run-path/path-key/4.0.0/license
+object-assign@4.1.1 [MIT] — licenses/npm/object-assign/4.1.1/license
+object-inspect@1.13.4 [MIT] — licenses/npm/object-inspect/1.13.4/LICENSE
+object-treeify@1.1.33 [MIT] — licenses/npm/object-treeify/1.1.33/LICENSE
+on-finished@2.4.1 [MIT] — licenses/npm/on-finished/2.4.1/LICENSE
+once@1.4.0 [ISC] — licenses/npm/once/1.4.0/LICENSE
+onetime@7.0.0 [MIT] — licenses/npm/onetime/7.0.0/license
+open@11.0.0 [MIT] — licenses/npm/open/11.0.0/license
+ora@8.2.0 [MIT] — licenses/npm/ora/8.2.0/license
+string-width@7.2.0 [MIT] — licenses/npm/ora/string-width/7.2.0/license
+p-limit@2.3.0 [MIT] — licenses/npm/p-limit/2.3.0/license
+p-locate@3.0.0 [MIT] — licenses/npm/p-locate/3.0.0/license
+p-try@2.2.0 [MIT] — licenses/npm/p-try/2.2.0/license
+parent-module@1.0.1 [MIT] — licenses/npm/parent-module/1.0.1/license
+parse-entities@4.0.2 [MIT] — licenses/npm/parse-entities/4.0.2/license
+@types/unist@2.0.11 [MIT] — licenses/npm/parse-entities/@types/unist/2.0.11/LICENSE
+parse-json@5.2.0 [MIT] — licenses/npm/parse-json/5.2.0/license
+parse-ms@4.0.0 [MIT] — licenses/npm/parse-ms/4.0.0/license
+parseurl@1.3.3 [MIT] — licenses/npm/parseurl/1.3.3/LICENSE
+path-browserify@1.0.1 [MIT] — licenses/npm/path-browserify/1.0.1/LICENSE
+path-exists@3.0.0 [MIT] — licenses/npm/path-exists/3.0.0/license
+path-key@3.1.1 [MIT] — licenses/npm/path-key/3.1.1/license
+path-to-regexp@8.4.2 [MIT] — licenses/npm/path-to-regexp/8.4.2/LICENSE
+picocolors@1.1.1 [ISC] — licenses/npm/picocolors/1.1.1/LICENSE
+picomatch@4.0.4 [MIT] — licenses/npm/picomatch/4.0.4/LICENSE
+pkce-challenge@5.0.1 [MIT] — licenses/npm/pkce-challenge/5.0.1/LICENSE
+pkg-up@3.1.0 [MIT] — licenses/npm/pkg-up/3.1.0/license
+postcss@8.5.16 [MIT] — licenses/npm/postcss/8.5.16/LICENSE
+postcss-selector-parser@7.1.4 [MIT] — licenses/npm/postcss-selector-parser/7.1.4/LICENSE-MIT
+powershell-utils@0.1.0 [MIT] — licenses/npm/powershell-utils/0.1.0/license
+pretty-ms@9.3.0 [MIT] — licenses/npm/pretty-ms/9.3.0/license
+prompts@2.4.2 [MIT] — licenses/npm/prompts/2.4.2/license
+kleur@3.0.3 [MIT] — licenses/npm/prompts/kleur/3.0.3/license
+property-information@7.2.0 [MIT] — licenses/npm/property-information/7.2.0/license
+proxy-addr@2.0.7 [MIT] — licenses/npm/proxy-addr/2.0.7/LICENSE
+qs@6.15.3 [BSD-3-Clause] — licenses/npm/qs/6.15.3/LICENSE.md
+queue-microtask@1.2.3 [MIT] — licenses/npm/queue-microtask/1.2.3/LICENSE
+radix-ui@1.6.0 [MIT] — licenses/npm/radix-ui/1.6.0/LICENSE
+range-parser@1.3.0 [MIT] — licenses/npm/range-parser/1.3.0/LICENSE
+raw-body@3.0.2 [MIT] — licenses/npm/raw-body/3.0.2/LICENSE
+react@19.2.7 [MIT] — licenses/npm/react/19.2.7/LICENSE
+react-day-picker@10.0.1 [MIT] — licenses/npm/react-day-picker/10.0.1/LICENSE
+react-dom@19.2.7 [MIT] — licenses/npm/react-dom/19.2.7/LICENSE
+react-hook-form@7.80.0 [MIT] — licenses/npm/react-hook-form/7.80.0/LICENSE
+react-is@19.2.7 [MIT] — licenses/npm/react-is/19.2.7/LICENSE
+react-markdown@10.1.0 [MIT] — licenses/npm/react-markdown/10.1.0/license
+react-redux@9.3.0 [MIT] — licenses/npm/react-redux/9.3.0/LICENSE.md
+react-remove-scroll@2.7.2 [MIT] — licenses/npm/react-remove-scroll/2.7.2/LICENSE
+react-remove-scroll-bar@2.3.8 [MIT] — see upstream package repository
+react-resizable-panels@4.12.0 [MIT] — licenses/npm/react-resizable-panels/4.12.0/LICENSE.md
+react-style-singleton@2.2.3 [MIT] — licenses/npm/react-style-singleton/2.2.3/LICENSE
+recast@0.23.12 [MIT] — licenses/npm/recast/0.23.12/LICENSE
+recharts@3.8.0 [MIT] — licenses/npm/recharts/3.8.0/LICENSE
+reselect@5.1.1 [MIT] — licenses/npm/recharts/reselect/5.1.1/LICENSE
+redux@5.0.1 [MIT] — licenses/npm/redux/5.0.1/LICENSE.md
+redux-thunk@3.1.0 [MIT] — licenses/npm/redux-thunk/3.1.0/LICENSE.md
+remark-gfm@4.0.1 [MIT] — licenses/npm/remark-gfm/4.0.1/license
+remark-parse@11.0.0 [MIT] — licenses/npm/remark-parse/11.0.0/license
+remark-rehype@11.1.2 [MIT] — licenses/npm/remark-rehype/11.1.2/license
+remark-stringify@11.0.0 [MIT] — licenses/npm/remark-stringify/11.0.0/license
+require-from-string@2.0.2 [MIT] — licenses/npm/require-from-string/2.0.2/license
+reselect@5.2.0 [MIT] — licenses/npm/reselect/5.2.0/LICENSE
+resolve-from@4.0.0 [MIT] — licenses/npm/resolve-from/4.0.0/license
+restore-cursor@5.1.0 [MIT] — licenses/npm/restore-cursor/5.1.0/license
+reusify@1.1.0 [MIT] — licenses/npm/reusify/1.1.0/LICENSE
+rfdc@1.4.1 [MIT] — licenses/npm/rfdc/1.4.1/LICENSE
+router@2.2.0 [MIT] — licenses/npm/router/2.2.0/LICENSE
+run-applescript@7.1.0 [MIT] — licenses/npm/run-applescript/7.1.0/license
+run-parallel@1.2.0 [MIT] — licenses/npm/run-parallel/1.2.0/LICENSE
+rw@1.3.3 [BSD-3-Clause] — licenses/npm/rw/1.3.3/LICENSE
+safer-buffer@2.1.2 [MIT] — licenses/npm/safer-buffer/2.1.2/LICENSE
+scheduler@0.27.0 [MIT] — licenses/npm/scheduler/0.27.0/LICENSE
+semver@6.3.1 [ISC] — licenses/npm/semver/6.3.1/LICENSE
+send@1.2.1 [MIT] — licenses/npm/send/1.2.1/LICENSE
+serve-static@2.2.1 [MIT] — licenses/npm/serve-static/2.2.1/LICENSE
+setprototypeof@1.2.0 [ISC] — licenses/npm/setprototypeof/1.2.0/LICENSE
+shadcn@4.12.0 [MIT] — licenses/npm/shadcn/4.12.0/LICENSE.md
+zod@3.25.76 [MIT] — licenses/npm/shadcn/zod/3.25.76/LICENSE
+sharp@0.34.5 [Apache-2.0] — licenses/npm/sharp/0.34.5/LICENSE
+semver@7.8.5 [ISC] — licenses/npm/sharp/semver/7.8.5/LICENSE
+shebang-command@2.0.0 [MIT] — licenses/npm/shebang-command/2.0.0/license
+shebang-regex@3.0.0 [MIT] — licenses/npm/shebang-regex/3.0.0/license
+side-channel@1.1.1 [MIT] — licenses/npm/side-channel/1.1.1/LICENSE
+side-channel-list@1.0.1 [MIT] — licenses/npm/side-channel-list/1.0.1/LICENSE
+side-channel-map@1.0.1 [MIT] — licenses/npm/side-channel-map/1.0.1/LICENSE
+side-channel-weakmap@1.0.2 [MIT] — licenses/npm/side-channel-weakmap/1.0.2/LICENSE
+signal-exit@4.1.0 [ISC] — licenses/npm/signal-exit/4.1.0/LICENSE.txt
+simple-icons@16.24.1 [CC0-1.0] — licenses/npm/simple-icons/16.24.1/LICENSE.md
+simple-swizzle@0.2.4 [MIT] — licenses/npm/simple-swizzle/0.2.4/LICENSE
+is-arrayish@0.3.4 [MIT] — licenses/npm/simple-swizzle/is-arrayish/0.3.4/LICENSE
+sisteransi@1.0.5 [MIT] — licenses/npm/sisteransi/1.0.5/license
+slice-ansi@8.0.0 [MIT] — licenses/npm/slice-ansi/8.0.0/license
+sonner@2.0.7 [MIT] — licenses/npm/sonner/2.0.7/LICENSE.md
+source-map@0.6.1 [BSD-3-Clause] — licenses/npm/source-map/0.6.1/LICENSE
+source-map-js@1.2.1 [BSD-3-Clause] — licenses/npm/source-map-js/1.2.1/LICENSE
+space-separated-tokens@2.0.2 [MIT] — licenses/npm/space-separated-tokens/2.0.2/license
+statuses@2.0.2 [MIT] — licenses/npm/statuses/2.0.2/LICENSE
+stdin-discarder@0.2.2 [MIT] — licenses/npm/stdin-discarder/0.2.2/license
+string-argv@0.3.2 [MIT] — licenses/npm/string-argv/0.3.2/LICENSE
+string-width@8.2.1 [MIT] — licenses/npm/string-width/8.2.1/license
+stringify-entities@4.0.4 [MIT] — licenses/npm/stringify-entities/4.0.4/license
+stringify-object@5.0.0 [BSD-2-Clause] — licenses/npm/stringify-object/5.0.0/LICENSE
+is-obj@3.0.0 [MIT] — licenses/npm/stringify-object/is-obj/3.0.0/license
+strip-ansi@7.2.0 [MIT] — licenses/npm/strip-ansi/7.2.0/license
+strip-bom@3.0.0 [MIT] — licenses/npm/strip-bom/3.0.0/license
+strip-final-newline@4.0.0 [MIT] — licenses/npm/strip-final-newline/4.0.0/license
+style-to-js@1.1.21 [MIT] — licenses/npm/style-to-js/1.1.21/LICENSE
+style-to-object@1.0.14 [MIT] — licenses/npm/style-to-object/1.0.14/LICENSE
+styled-jsx@5.1.6 [MIT] — licenses/npm/styled-jsx/5.1.6/license.md
+svg-path-parser@1.1.0 [MIT] — licenses/npm/svg-path-parser/1.1.0/LICENSE
+systeminformation@5.31.11 [MIT] — licenses/npm/systeminformation/5.31.11/LICENSE
+tailwind-merge@3.6.0 [MIT] — licenses/npm/tailwind-merge/3.6.0/LICENSE.md
+tailwindcss@4.3.2 [MIT] — licenses/npm/tailwindcss/4.3.2/LICENSE
+tapable@2.3.3 [MIT] — licenses/npm/tapable/2.3.3/LICENSE
+temporal-polyfill@1.0.1 [MIT] — licenses/npm/temporal-polyfill/1.0.1/LICENSE
+temporal-spec@1.0.0 [Apache-2.0] — licenses/npm/temporal-spec/1.0.0/LICENSE
+temporal-utils@1.0.1 [MIT] — licenses/npm/temporal-utils/1.0.1/LICENSE
+text-segmentation@1.0.3 [MIT] — licenses/npm/text-segmentation/1.0.3/LICENSE
+tiny-invariant@1.3.3 [MIT] — licenses/npm/tiny-invariant/1.3.3/LICENSE
+tinyexec@1.2.4 [MIT] — licenses/npm/tinyexec/1.2.4/LICENSE
+to-regex-range@5.0.1 [MIT] — licenses/npm/to-regex-range/5.0.1/LICENSE
+toidentifier@1.0.1 [MIT] — licenses/npm/toidentifier/1.0.1/LICENSE
+topojson-client@3.1.0 [ISC] — licenses/npm/topojson-client/3.1.0/LICENSE
+commander@2.20.3 [MIT] — licenses/npm/topojson-client/commander/2.20.3/LICENSE
+trim-lines@3.0.1 [MIT] — licenses/npm/trim-lines/3.0.1/license
+trough@2.2.0 [MIT] — licenses/npm/trough/2.2.0/license
+ts-morph@26.0.0 [MIT] — licenses/npm/ts-morph/26.0.0/LICENSE
+ts-node@10.9.2 [MIT] — licenses/npm/ts-node/10.9.2/LICENSE
+diff@4.0.4 [BSD-3-Clause] — licenses/npm/ts-node/diff/4.0.4/LICENSE
+tsconfig-paths@4.2.0 [MIT] — licenses/npm/tsconfig-paths/4.2.0/LICENSE
+tslib@2.8.1 [0BSD] — licenses/npm/tslib/2.8.1/LICENSE.txt
+tw-animate-css@1.4.0 [MIT] — licenses/npm/tw-animate-css/1.4.0/LICENSE
+type-is@2.1.0 [MIT] — licenses/npm/type-is/2.1.0/LICENSE
+content-type@2.0.0 [MIT] — licenses/npm/type-is/content-type/2.0.0/LICENSE
+typescript@5.9.3 [Apache-2.0] — licenses/npm/typescript/5.9.3/LICENSE.txt
+undici@7.28.0 [MIT] — licenses/npm/undici/7.28.0/LICENSE
+undici-types@6.21.0 [MIT] — licenses/npm/undici-types/6.21.0/LICENSE
+unicorn-magic@0.3.0 [MIT] — licenses/npm/unicorn-magic/0.3.0/license
+unified@11.0.5 [MIT] — licenses/npm/unified/11.0.5/license
+unist-util-is@6.0.1 [MIT] — licenses/npm/unist-util-is/6.0.1/license
+unist-util-position@5.0.0 [MIT] — licenses/npm/unist-util-position/5.0.0/license
+unist-util-stringify-position@4.0.0 [MIT] — licenses/npm/unist-util-stringify-position/4.0.0/license
+unist-util-visit@5.1.0 [MIT] — licenses/npm/unist-util-visit/5.1.0/license
+unist-util-visit-parents@6.0.2 [MIT] — licenses/npm/unist-util-visit-parents/6.0.2/license
+universalify@2.0.1 [MIT] — licenses/npm/universalify/2.0.1/LICENSE
+unpipe@1.0.0 [MIT] — licenses/npm/unpipe/1.0.0/LICENSE
+update-browserslist-db@1.2.3 [MIT] — licenses/npm/update-browserslist-db/1.2.3/LICENSE
+use-callback-ref@1.3.3 [MIT] — licenses/npm/use-callback-ref/1.3.3/LICENSE
+use-sidecar@1.1.3 [MIT] — licenses/npm/use-sidecar/1.1.3/LICENSE
+use-sync-external-store@1.6.0 [MIT] — licenses/npm/use-sync-external-store/1.6.0/LICENSE
+util-deprecate@1.0.2 [MIT] — licenses/npm/util-deprecate/1.0.2/LICENSE
+utrie@1.0.2 [MIT] — licenses/npm/utrie/1.0.2/LICENSE
+v8-compile-cache-lib@3.0.1 [MIT] — licenses/npm/v8-compile-cache-lib/3.0.1/LICENSE
+validate-npm-package-name@7.0.2 [ISC] — licenses/npm/validate-npm-package-name/7.0.2/LICENSE
+vary@1.1.2 [MIT] — licenses/npm/vary/1.1.2/LICENSE
+vaul@1.1.2 [MIT] — licenses/npm/vaul/1.1.2/LICENSE.md
+vfile@6.0.3 [MIT] — licenses/npm/vfile/6.0.3/license
+vfile-message@4.0.3 [MIT] — licenses/npm/vfile-message/4.0.3/license
+victory-vendor@37.3.6 [MIT AND ISC] — see upstream package repository
+which@4.0.0 [ISC] — licenses/npm/which/4.0.0/LICENSE
+wrap-ansi@9.0.2 [MIT] — licenses/npm/wrap-ansi/9.0.2/license
+string-width@7.2.0 [MIT] — licenses/npm/wrap-ansi/string-width/7.2.0/license
+wrappy@1.0.2 [ISC] — licenses/npm/wrappy/1.0.2/LICENSE
+wsl-utils@0.3.1 [MIT] — licenses/npm/wsl-utils/0.3.1/license
+yallist@3.1.1 [ISC] — licenses/npm/yallist/3.1.1/LICENSE
+yaml@2.9.0 [ISC] — licenses/npm/yaml/2.9.0/LICENSE
+yn@3.1.1 [MIT] — licenses/npm/yn/3.1.1/license
+yocto-spinner@1.2.0 [MIT] — licenses/npm/yocto-spinner/1.2.0/license
+yoctocolors@2.1.2 [MIT] — licenses/npm/yoctocolors/2.1.2/license
+zod@4.4.3 [MIT] — licenses/npm/zod/4.4.3/LICENSE
+zod-to-json-schema@3.25.2 [ISC] — licenses/npm/zod-to-json-schema/3.25.2/LICENSE
+zustand@5.0.14 [MIT] — licenses/npm/zustand/5.0.14/LICENSE
+zwitch@2.0.4 [MIT] — licenses/npm/zwitch/2.0.4/license

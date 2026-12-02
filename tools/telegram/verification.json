@@ -1,0 +1,30 @@
+{
+  "verified_at": "2026-11-18T01:57:00+10:00",
+  "feature": "Telegram: подключение ботов, tg_api и tg_initdata для тестирования ботов и Mini App",
+  "installed_sha256": "bf67cf0fb9ead157c838fcd2263153d2949344f60a232b7099867edb5296d28b",
+  "backup": "tools/telegram/backup/artex.exe.original",
+  "backup_sha256": "54d7eca64025fe2b80f5a3a9ca9f66b9643825153e3aa323f36adff3a2301d6d",
+  "build": {
+    "frontend": "NEXT_EXPORT=1 NEXT_PUBLIC_MOCK=0 npm run build",
+    "frontend_tsc_noemit": "passed",
+    "static_export_pages": 31,
+    "frontend_files": 383,
+    "go": "CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags '-s -w' -o artex.exe ./cmd/artex",
+    "binary_bytes": 41095168
+  },
+  "checks": {
+    "go_vet": "passed (server, telegram, db)",
+    "telegram_tests": 11,
+    "initdata_signature_cross_check": "passed (вектор 109ca0d44713f3bc90cf10f16a6e79714c6b45f003adbc64e2d5f4c66e01d327 посчитан независимой реализацией на Python)",
+    "captcha_tests": "passed",
+    "agent_tests": "passed",
+    "embedded_ui_has_telegram_route": "passed (/system/telegram, 31 страница)",
+    "binary_contains_tool_strings": "passed (tg_api, tg_initdata, telegram_connections, tgWebAppData)",
+    "server_e2e_startup_with_postgresql": "not run: Docker Desktop не стартует в этой среде"
+  },
+  "limits": [
+    "Нет MTProto-автоматизации личного аккаунта: ToS Telegram и риск бана; диалог с ботом — через официальный веб-клиент в Playwright или windows-computer-use",
+    "Инструменты появляются у агентов только при наличии хотя бы одного подключения",
+    "Токен бота хранится в базе в открытом виде (как llm_profiles.api_key) и наружу не отдаётся — только последние 4 символа"
+  ]
+}

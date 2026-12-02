@@ -1,0 +1,28 @@
+{
+  "verified_at": "2026-11-18T00:59:09+10:00",
+  "feature": "captcha_solve — распознавание капчи по изображению мультимодальной LLM",
+  "installed_sha256": "a9c4572fd157a78ca22593afaab345ee83a2d686f596c7a20df620015bd29514",
+  "backup": "tools/captcha-vision/backup/artex.exe.original",
+  "backup_sha256": "b8af118e27564e602fae58bfd69528a0db7cbbb2d2ff70a2b48143da20d9b4ac",
+  "build": {
+    "frontend": "NEXT_EXPORT=1 NEXT_PUBLIC_MOCK=0 npm run build",
+    "frontend_tsc_noemit": "passed",
+    "static_export_pages": 31,
+    "go": "CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags '-s -w' -o artex.exe ./cmd/artex",
+    "binary_bytes": 40908288
+  },
+  "checks": {
+    "go_vet_server": "passed",
+    "captcha_unit_tests": 10,
+    "captcha_tests_result": "all passed",
+    "openai_wire_image_payload": "passed (PNG уходит как data:image/png;base64)",
+    "embedded_ui_contains_settings_card": "passed",
+    "tool_and_settings_strings_in_binary": "passed",
+    "server_e2e_startup_with_postgresql": "not run: Docker Desktop не запускается в этой среде (нет доступа к AppData\\Local\\Docker\\log); серверу нужна PostgreSQL"
+  },
+  "limits": [
+    "Решаются текстовые/арифметические/символьные капчи; интерактивные (слайдер, выбор картинок, Turnstile/hCaptcha/reCAPTCHA v3) требуют человека",
+    "Нужен профиль LLM с поддержкой изображений; текстовый профиль возвращает понятную ошибку",
+    "Инструмент не вводит ответ и не нажимает кнопки — это делает агент, поэтому каждая попытка видна в журнале"
+  ]
+}

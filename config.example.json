@@ -1,0 +1,12 @@
+{
+  "_comment": "Шаблон для собственной PostgreSQL. Для автоматической настройки НЕ копируйте этот файл: start.bat создаст config.json со случайным паролем.",
+  "database": {
+    "host": "127.0.0.1",
+    "port": 15432,
+    "user": "artex",
+    "password": "",
+    "dbname": "artex",
+    "sslmode": "disable"
+  },
+  "skill_dir": "skills"
+}

@@ -1,0 +1,25 @@
+{
+  "verified_utc": "2026-10-20T12:10:52.257404+00:00",
+  "cause": "Chrome autofilled a stored login password into the API key field on opening the profile. The rendered password field had 10 characters while the database key had 35; no actual key value was logged.",
+  "fix": [
+    "Explicit Replace key action",
+    "No password input until replacement is requested",
+    "new-password autocomplete and password-manager ignore hints",
+    "Send no key replacement during ordinary profile saves",
+    "Await profile-list refresh after save"
+  ],
+  "checks": {
+    "next_production_build": "passed",
+    "go_embedded_ui_build": "passed",
+    "chrome_existing_profile_password_fields": 0,
+    "chrome_replacement_field_empty": true,
+    "chrome_replacement_field_autocomplete": "new-password",
+    "chrome_password_fields_after_cancel": 0,
+    "database_profile_unchanged": true,
+    "http_after_restart": 200
+  },
+  "installed_exe_sha256": "4d40e04c4cfba781e411431a2c986338f2971886a3cff3bcdb5a3c2bfa17bfe6",
+  "source": "source/web/src/app/(main)/system/llm/page.tsx",
+  "backup": "tools/api-key-fix/backup",
+  "screenshot": "tools/api-key-fix/verified-form.png"
+}

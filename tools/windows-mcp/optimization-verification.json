@@ -1,0 +1,74 @@
+{
+  "verified_at": "2026-10-31T20:27:05.220836+10:00",
+  "version": "dev-desktop-lazy-20261031",
+  "installed_sha256": "b8af118e27564e602fae58bfd69528a0db7cbbb2d2ff70a2b48143da20d9b4ac",
+  "backup": "tools/windows-mcp/backup/20261031-shared-lazy",
+  "tests": {
+    "server_and_http": "passed",
+    "norma_mcp_image_tests": "passed",
+    "installed_tool_schemas": 11,
+    "installed_shared_backend_and_ownership": "passed",
+    "image_rpc": "passed"
+  },
+  "runtime": {
+    "mcp_backends_after_resume": 0,
+    "ram_used_gb": 20.64,
+    "ram_free_gb": 11.2
+  },
+  "resumed_task_ids": [
+    "13"
+  ],
+  "tasks": [
+    {
+      "id": "18",
+      "status": "paused",
+      "in_flight": 0
+    },
+    {
+      "id": "17",
+      "status": "paused",
+      "in_flight": 0
+    },
+    {
+      "id": "16",
+      "status": "paused",
+      "in_flight": 0
+    },
+    {
+      "id": "15",
+      "status": "paused",
+      "in_flight": 0
+    },
+    {
+      "id": "14",
+      "status": "paused",
+      "in_flight": 0
+    },
+    {
+      "id": "13",
+      "status": "running",
+      "in_flight": 23
+    },
+    {
+      "id": "11",
+      "status": "paused",
+      "in_flight": 0
+    },
+    {
+      "id": "10",
+      "status": "paused",
+      "in_flight": 0
+    },
+    {
+      "id": "9",
+      "status": "done",
+      "in_flight": 0
+    },
+    {
+      "id": "7",
+      "status": "done",
+      "in_flight": 0
+    }
+  ],
+  "test_database_container_removed": true
+}

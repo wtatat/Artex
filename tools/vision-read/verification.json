@@ -1,0 +1,31 @@
+{
+  "verified_at": "2026-11-18T01:17:55+10:00",
+  "feature": "Read отдаёт изображения мультимодальной модели (воркеры видят картинки)",
+  "installed_sha256": "54d7eca64025fe2b80f5a3a9ca9f66b9643825153e3aa323f36adff3a2301d6d",
+  "backup": "tools/vision-read/backup/artex.exe.original",
+  "backup_sha256": "a9c4572fd157a78ca22593afaab345ee83a2d686f596c7a20df620015bd29514",
+  "build": {
+    "frontend": "NEXT_EXPORT=1 NEXT_PUBLIC_MOCK=0 npm run build",
+    "frontend_tsc_noemit": "passed",
+    "static_export_pages": 31,
+    "go": "CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags '-s -w' -o artex.exe ./cmd/artex",
+    "binary_bytes": 40958976
+  },
+  "checks": {
+    "go_build_embedui": "passed",
+    "go_vet_server_agent_db": "passed",
+    "tool_image_tests": "10 passed (7 new)",
+    "harness_agentcore_tests": "passed",
+    "agent_vision_tests": "passed",
+    "captcha_tests": "10 passed",
+    "embedded_ui_contains_vision_control": "passed",
+    "read_attaches_image_block": "passed (unit)",
+    "text_profile_gets_placeholder": "passed (unit)",
+    "server_e2e_startup_with_postgresql": "not run: Docker Desktop не стартует в этой среде"
+  },
+  "notes": [
+    "Колонка llm_profiles.vision добавляется идемпотентно (ADD COLUMN IF NOT EXISTS) при первом запуске",
+    "Режим профиля: '' = авто по имени модели, 'on' = принудительно видит, 'off' = текстовый",
+    "MCP-скриншоты по-прежнему уходят модели без учёта Vision (поведение было и раньше)"
+  ]
+}
