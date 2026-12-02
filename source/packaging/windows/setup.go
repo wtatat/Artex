@@ -14,13 +14,17 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 const label = "io.artex.share.id"
@@ -92,12 +96,35 @@ func run(port int) error {
 	if stateErr == nil && os.IsNotExist(configErr) {
 		return errors.New("config.json отсутствует, но локальная база уже была настроена. Восстановите config.json из своей резервной копии")
 	}
-	if err := ensureDocker(); err != nil {
-		return err
-	}
 	var state setupState
 	var cfg appConfig
-	if os.IsNotExist(stateErr) {
+	firstSetup := os.IsNotExist(stateErr)
+	if !firstSetup {
+		if err := readJSON(".artex-setup.json", &state); err != nil {
+			return err
+		}
+		if state.Version != 1 || !regexp.MustCompile(`^[0-9a-f]{12}$`).MatchString(state.ID) ||
+			state.Container != "artex-share-pg-"+state.ID || state.Volume != "artex-share-pgdata-"+state.ID ||
+			state.Port < 1 || state.Port > 65535 {
+			return errors.New("неверный формат .artex-setup.json")
+		}
+		if err := readJSON("config.json", &cfg); err != nil {
+			return err
+		}
+		if cfg.Database.Host != "127.0.0.1" || cfg.Database.Port != state.Port || cfg.Database.Password == "" ||
+			cfg.Database.User != "artex" || cfg.Database.DBName != "artex" {
+			return errors.New("config.json не соответствует локальной базе из .artex-setup.json")
+		}
+		if databaseReady(cfg.Database) {
+			fmt.Printf("[artex] PostgreSQL уже готов: 127.0.0.1:%d.\n", state.Port)
+			return nil
+		}
+	}
+	cli, err := ensureDocker()
+	if err != nil {
+		return err
+	}
+	if firstSetup {
 		listener, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(port))
 		if err != nil {
 			return fmt.Errorf("порт %d занят. До первого запуска выполните setup.exe -port 15433 или выберите другой свободный порт", port)
@@ -120,43 +147,27 @@ func run(port int) error {
 			return err
 		}
 		fmt.Println("[artex] Создана отдельная конфигурация со случайным паролем базы.")
-	} else {
-		if err := readJSON(".artex-setup.json", &state); err != nil {
-			return err
-		}
-		if state.Version != 1 || !regexp.MustCompile(`^[0-9a-f]{12}$`).MatchString(state.ID) ||
-			state.Container != "artex-share-pg-"+state.ID || state.Volume != "artex-share-pgdata-"+state.ID ||
-			state.Port < 1 || state.Port > 65535 {
-			return errors.New("неверный формат .artex-setup.json")
-		}
-		if err := readJSON("config.json", &cfg); err != nil {
-			return err
-		}
-		if cfg.Database.Host != "127.0.0.1" || cfg.Database.Port != state.Port || cfg.Database.Password == "" ||
-			cfg.Database.User != "artex" || cfg.Database.DBName != "artex" {
-			return errors.New("config.json не соответствует локальной базе из .artex-setup.json")
-		}
 	}
-	containerID, inspectErr := docker("inspect", "--type", "container", "--format", `{{index .Config.Labels "`+label+`"}}`, state.Container)
+	containerID, inspectErr := cli.run("inspect", "--type", "container", "--format", `{{index .Config.Labels "`+label+`"}}`, state.Container)
 	if inspectErr == nil {
 		if strings.TrimSpace(containerID) != state.ID {
 			return errors.New("контейнер с этим именем принадлежит другой установке; запуск отменён")
 		}
-		if _, err := docker("start", state.Container); err != nil {
+		if _, err := cli.run("start", state.Container); err != nil {
 			return fmt.Errorf("не удалось запустить локальную базу: %w", err)
 		}
 	} else {
-		volumeID, volumeErr := docker("volume", "inspect", "--format", `{{index .Labels "`+label+`"}}`, state.Volume)
+		volumeID, volumeErr := cli.run("volume", "inspect", "--format", `{{index .Labels "`+label+`"}}`, state.Volume)
 		if volumeErr == nil && strings.TrimSpace(volumeID) != state.ID {
 			return errors.New("том с этим именем принадлежит другой установке; запуск отменён")
 		}
 		if volumeErr != nil {
-			if _, err := docker("volume", "create", "--label", label+"="+state.ID, state.Volume); err != nil {
+			if _, err := cli.run("volume", "create", "--label", label+"="+state.ID, state.Volume); err != nil {
 				return fmt.Errorf("не удалось создать том базы: %w", err)
 			}
 		}
 		fmt.Println("[artex] Подготовка PostgreSQL. При первом запуске Docker скачает образ postgres:16-alpine.")
-		cmd := exec.Command("docker", "run", "--detach", "--name", state.Container,
+		cmd := cli.command(context.Background(), "run", "--detach", "--name", state.Container,
 			"--label", label+"="+state.ID, "--restart", "unless-stopped",
 			"--publish", "127.0.0.1:"+strconv.Itoa(state.Port)+":5432",
 			"--env", "POSTGRES_USER=artex", "--env", "POSTGRES_DB=artex", "--env", "POSTGRES_PASSWORD",
@@ -170,7 +181,7 @@ func run(port int) error {
 	}
 	deadline := time.Now().Add(90 * time.Second)
 	for time.Now().Before(deadline) {
-		if _, err := docker("exec", state.Container, "pg_isready", "-h", "127.0.0.1", "-U", "artex", "-d", "artex"); err == nil {
+		if _, err := cli.run("exec", state.Container, "pg_isready", "-h", "127.0.0.1", "-U", "artex", "-d", "artex"); err == nil {
 			connection, err := net.DialTimeout("tcp", "127.0.0.1:"+strconv.Itoa(state.Port), time.Second)
 			if err == nil {
 				connection.Close()
@@ -181,6 +192,28 @@ func run(port int) error {
 		time.Sleep(time.Second)
 	}
 	return fmt.Errorf("PostgreSQL не запустился за 90 секунд. Проверьте контейнер %s в Docker Desktop", state.Container)
+}
+
+func databaseReady(cfg databaseConfig) bool {
+	sslMode := cfg.SSLMode
+	if sslMode == "" {
+		sslMode = "disable"
+	}
+	dsn := url.URL{
+		Scheme:   "postgresql",
+		Host:     net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port)),
+		Path:     "/" + cfg.DBName,
+		User:     url.UserPassword(cfg.User, cfg.Password),
+		RawQuery: url.Values{"sslmode": {sslMode}}.Encode(),
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	conn, err := pgx.Connect(ctx, dsn.String())
+	if err != nil {
+		return false
+	}
+	defer conn.Close(ctx)
+	return conn.Ping(ctx) == nil
 }
 
 const (
@@ -460,43 +493,98 @@ func downloadVerifiedFile(client *http.Client, rawURL, expectedSHA256, fileName 
 	return path, cleanup, nil
 }
 
-func ensureDocker() error {
-	if _, err := exec.LookPath("docker"); err != nil {
-		return errors.New("установите Docker Desktop для Windows, включите Linux containers и снова запустите start.bat")
+const desktopLinuxPipe = "npipe:////./pipe/dockerDesktopLinuxEngine"
+
+type dockerCLI struct{ executable, host string }
+
+func findDockerExecutable() string {
+	if runtime.GOOS != "windows" {
+		path, _ := exec.LookPath("docker")
+		return path
 	}
-	if _, err := docker("info", "--format", "{{.OSType}}"); err == nil {
-		return requireLinuxDocker()
+	if path, err := exec.LookPath("docker.exe"); err == nil {
+		return path
 	}
-	fmt.Println("[artex] Ожидание Docker Desktop. При необходимости откройте Docker Desktop.")
-	// The official CLI starts Desktop without PowerShell policy changes.
-	cmd := exec.Command("docker", "desktop", "start")
-	if err := cmd.Start(); err == nil {
-		go cmd.Wait()
-	}
-	deadline := time.Now().Add(90 * time.Second)
-	for time.Now().Before(deadline) {
-		if _, err := docker("info", "--format", "{{.OSType}}"); err == nil {
-			return requireLinuxDocker()
+	for _, candidate := range []struct{ env, directory string }{
+		{"LOCALAPPDATA", `Programs\DockerDesktop`},
+		{"ProgramFiles", `Docker\Docker`},
+	} {
+		if root := os.Getenv(candidate.env); root != "" {
+			path := filepath.Join(root, candidate.directory, "resources", "bin", "docker.exe")
+			if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
+				return path
+			}
 		}
-		time.Sleep(2 * time.Second)
 	}
-	return errors.New("Docker Desktop не готов. Запустите его в режиме Linux containers и повторите запуск")
+	return ""
 }
 
-func requireLinuxDocker() error {
-	kind, err := docker("info", "--format", "{{.OSType}}")
-	if err != nil || strings.TrimSpace(kind) != "linux" {
-		return errors.New("для PostgreSQL нужен Docker Desktop в режиме Linux containers")
+func ensureDocker() (dockerCLI, error) {
+	cli := dockerCLI{executable: findDockerExecutable()}
+	if cli.executable == "" {
+		return dockerCLI{}, errors.New("установите Docker Desktop для Windows, включите Linux containers и снова запустите start.bat")
 	}
-	return nil
+	candidates := []dockerCLI{cli}
+	if runtime.GOOS == "windows" {
+		// Use the local Linux engine for the database when Docker Desktop is ready.
+		candidates = append([]dockerCLI{{executable: cli.executable, host: desktopLinuxPipe}}, candidates...)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	var lastErr error
+	for started := false; ctx.Err() == nil; started = true {
+		for _, candidate := range candidates {
+			probe, stop := context.WithTimeout(ctx, 3*time.Second)
+			kind, err := candidate.output(probe, "version", "--format", "{{.Server.Os}}")
+			stop()
+			if err == nil {
+				if strings.TrimSpace(kind) == "linux" {
+					return candidate, nil
+				}
+				return dockerCLI{}, errors.New("для PostgreSQL нужен Docker Desktop в режиме Linux containers")
+			}
+			if ctx.Err() == nil {
+				lastErr = err
+			}
+		}
+		if !started {
+			fmt.Println("[artex] Запускаю Docker Desktop. Ожидаю готовности Linux-контейнеров (до 90 секунд).")
+			cmd := cli.command(ctx, "desktop", "start")
+			if err := cmd.Start(); err == nil {
+				go cmd.Wait()
+			}
+		}
+		select {
+		case <-ctx.Done():
+		case <-time.After(2 * time.Second):
+		}
+	}
+	return dockerCLI{}, fmt.Errorf("Docker Desktop не ответил за 90 секунд: %w", lastErr)
 }
 
-func docker(args ...string) (string, error) {
+func (cli dockerCLI) command(ctx context.Context, args ...string) *exec.Cmd {
+	if cli.host != "" {
+		args = append([]string{"--host", cli.host}, args...)
+	}
+	return exec.CommandContext(ctx, cli.executable, args...)
+}
+
+func (cli dockerCLI) run(args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "docker", args...).CombinedOutput()
+	return cli.output(ctx, args...)
+}
+
+func (cli dockerCLI) output(ctx context.Context, args ...string) (string, error) {
+	out, err := cli.command(ctx, args...).CombinedOutput()
 	if err != nil {
-		return "", fmt.Errorf("%s", strings.TrimSpace(string(out)))
+		if detail := strings.TrimSpace(string(out)); detail != "" {
+			return "", fmt.Errorf("docker %s: %w: %s", args[0], err, detail)
+		}
+		if ctx.Err() != nil {
+			return "", fmt.Errorf("docker %s: %w", args[0], ctx.Err())
+		}
+		return "", fmt.Errorf("docker %s: %w", args[0], err)
 	}
 	return string(out), nil
 }
