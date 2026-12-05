@@ -699,6 +699,15 @@ CROSS JOIN LATERAL unnest(asset.task_ids) AS requested(task_id)
 JOIN tasks task ON task.id=requested.task_id AND task.deleted_at IS NULL
 ON CONFLICT (task_id, asset_id) DO NOTHING;
 
+-- Explicit model selection per task conversation, independent of worker slots.
+CREATE TABLE IF NOT EXISTS task_session_llm_profiles (
+    task_id BIGINT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    session_key TEXT NOT NULL,
+    profile_id BIGINT NOT NULL REFERENCES llm_profiles(id) ON DELETE CASCADE,
+    PRIMARY KEY (task_id, session_key)
+);
+CREATE INDEX IF NOT EXISTS idx_task_session_llm_profile ON task_session_llm_profiles(profile_id);
+
 -- Ordered task-level LLM failover chain. A quota-exhausted entry is skipped
 -- until the user saves/resets the chain, which clears all failure state.
 CREATE TABLE IF NOT EXISTS task_llm_profiles (

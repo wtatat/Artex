@@ -91,6 +91,7 @@ WHERE relation.source_task_id=$1 LIMIT 1`, taskID).Scan(&dependent)
 		{`DELETE FROM task_relations WHERE task_id=$1 OR source_task_id=$1`, []any{taskID}},
 		{`DELETE FROM task_asset_links WHERE task_id=$1`, []any{taskID}},
 		{`DELETE FROM task_llm_profiles WHERE task_id=$1`, []any{taskID}},
+		{`DELETE FROM task_session_llm_profiles WHERE task_id=$1`, []any{taskID}},
 		{`DELETE FROM task_scope WHERE task_id=$1`, []any{taskID}},
 		{`DELETE FROM task_constraints WHERE exploration_id=$1`, []any{expID}},
 		{`DELETE FROM activity WHERE exploration_id=$1`, []any{expID}},
@@ -263,6 +264,11 @@ WHERE archive.id=$1 FOR UPDATE OF archive,task`, archiveID).Scan(&taskID, &expID
 		warnings = append(warnings, warning...)
 	}
 	if warning, err := restoreTaskLLMProfiles(tx, remappedTables["task_llm_profiles"]); err != nil {
+		return nil, err
+	} else {
+		warnings = append(warnings, warning...)
+	}
+	if warning, err := restoreTaskSessionProfiles(tx, remappedTables["task_session_llm_profiles"]); err != nil {
 		return nil, err
 	} else {
 		warnings = append(warnings, warning...)
@@ -662,6 +668,27 @@ func restoreTaskLLMProfiles(tx *sql.Tx, raw json.RawMessage) ([]string, error) {
 			return nil, err
 		}
 		position++
+	}
+	return warnings, nil
+}
+
+func restoreTaskSessionProfiles(tx *sql.Tx, raw json.RawMessage) ([]string, error) {
+	rows, err := decodeArchiveRows(raw)
+	if err != nil {
+		return nil, err
+	}
+	warnings := []string{}
+	for _, row := range rows {
+		profileID, _ := jsonInt64(row["profile_id"])
+		if !rowExists(tx, "llm_profiles", profileID) {
+			warnings = append(warnings, fmt.Sprintf("Модель чата #%d удалена; чат использует настройки задачи", profileID))
+			continue
+		}
+		taskID, _ := jsonInt64(row["task_id"])
+		key, _ := row["session_key"].(string)
+		if _, err := tx.Exec(`INSERT INTO task_session_llm_profiles(task_id,session_key,profile_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, taskID, key, profileID); err != nil {
+			return nil, err
+		}
 	}
 	return warnings, nil
 }

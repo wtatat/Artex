@@ -31,6 +31,7 @@ import { ApprovalExecutionFocus, useApprovalFocus, useApprovalHistory } from "@/
 import { MentionTextarea } from "@/components/mention-textarea";
 import { SideQuestionButton, SideQuestionWorkspace } from "@/components/side-question-workspace";
 import { TodoPopover } from "@/components/todo-popover";
+import { TaskSessionModelSelect } from "@/components/task-session-model-select";
 import { Transcript } from "@/components/transcript";
 import {
   AlertDialog,
@@ -1552,11 +1553,14 @@ export function SessionsTab({ taskId }: { taskId: string }) {
   const showLoader = !activeState || (activeState.loading && !activeState.loaded);
   const resolutionForSession = (session: Session): TaskLLMResolution | undefined => {
     if (!llmResolutions || session.inherited || session.role === "system") return undefined;
+    const key = session.role === "mainagent" ? mainSessionKey(session.seg ?? 0) : session.role === "planner" ? "plan" : `intent:${session.intent_id}`;
+    if (llmResolutions.sessions?.[key]) return llmResolutions.sessions[key];
     if (session.role === "mainagent") return llmResolutions.mainagent;
     if (session.role === "planner") return llmResolutions.planner;
     return llmResolutions.worker;
   };
   const activeResolution = resolutionForSession(active);
+  const activeModelKey = active.role === "mainagent" ? mainSessionKey(active.seg ?? 0) : active.role === "planner" ? "plan" : `intent:${active.intent_id}`;
   const activeAssets =
     active.role === "worker" && active.intent_id ? intentAssetsByID.get(active.intent_id) : undefined;
 
@@ -1755,7 +1759,23 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                 );
               })()}
               <SideQuestionButton side={side} />
-              {activeResolution && (
+              {!MOCK && !active.inherited && active.role !== "system" ? (
+                <TaskSessionModelSelect
+                  key={`${taskId}:${activeModelKey}`}
+                  taskId={taskId}
+                  session={activeModelKey}
+                  resolution={activeResolution}
+                  onChange={(resolution, inherit) => {
+                    setLLMResolutions((current) => {
+                      if (!current) return current;
+                      const sessions = { ...current.sessions };
+                      if (inherit) delete sessions[activeModelKey];
+                      else sessions[activeModelKey] = resolution;
+                      return { ...current, sessions };
+                    });
+                  }}
+                />
+              ) : activeResolution && (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Badge

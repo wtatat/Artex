@@ -681,12 +681,13 @@ export interface TaskLLMResolution {
   name: string;
   format: string;
   model: string;
-  source: "task_chain" | "agent_binding" | "global_profile" | "environment" | "global";
+  source: "task_chain" | "agent_binding" | "global_profile" | "environment" | "global" | "chat";
   available: boolean;
   reason?: string;
 }
 
 export interface TaskLLMResolutions {
+  sessions?: Record<string, TaskLLMResolution>;
   mainagent: TaskLLMResolution;
   planner: TaskLLMResolution;
   worker: TaskLLMResolution;

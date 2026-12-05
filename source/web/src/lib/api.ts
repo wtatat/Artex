@@ -88,6 +88,7 @@ import type {
   TaskConstraint,
   TaskGoal,
   TaskLLMResolutions,
+  TaskLLMResolution,
   TaskNode,
   TaskScopeRow,
   TaskTemplate,
@@ -360,6 +361,8 @@ export const api = {
       request_id: string;
     }>(`/tasks/${taskId}/intents/${intentId}/messages`, { message, request_id: requestId }),
   taskLLMResolution: (id: string) => get<TaskLLMResolutions>(`/tasks/${id}/llm/resolution`),
+  setTaskSessionModel: (id: string, session: string, profileId: string | null) =>
+    put<TaskLLMResolution>(`/tasks/${id}/llm/session`, { session, profile_id: profileId === null ? null : Number(profileId) }),
   // 重跑一条没跑成功的意图(blocked/exhausted/stopped)：置回 open，worker 会重新认领、从头再跑。
   rerunIntent: (taskId: string, intentId: string) =>
     post<{ id: string; reopened: number }>(`/tasks/${taskId}/intents/${intentId}/rerun`),

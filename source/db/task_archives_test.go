@@ -154,6 +154,9 @@ func TestTaskArchiveDatabaseRoundTrip(t *testing.T) {
 VALUES($1,$2,0,'quota_exhausted','balance exhausted',$3,$4,$3)`, task.ID, llmProfileID, exhaustedAt, chainCreatedAt); err != nil {
 		t.Fatal(err)
 	}
+	if err := d.SetTaskSessionProfile(task.ID, "main:0", &llmProfileID); err != nil {
+		t.Fatal(err)
+	}
 	defer func() {
 		_, _ = d.Exec(`DELETE FROM llm_usage WHERE task_id=$1 OR exploration_id=$2`, fmt.Sprint(task.ID), task.ExplorationID)
 		_, _ = d.Exec(`DELETE FROM skill_usage WHERE task_id=$1 OR exploration_id=$2`, task.ID, task.ExplorationID)
@@ -313,6 +316,9 @@ VALUES($1,$2,0,'quota_exhausted','balance exhausted',$3,$4,$3)`, task.ID, llmPro
 	}
 	if restoredCompanyID != nil {
 		t.Fatalf("deleted legacy company restored as %v", *restoredCompanyID)
+	}
+	if selected, err := d.TaskSessionProfile(task.ID, "main:0"); err != nil || selected == nil || *selected != llmProfileID {
+		t.Fatalf("chat model not restored: %v %v", selected, err)
 	}
 	if err := d.QueryRow(`SELECT status,COALESCE(last_error,''),exhausted_at,created_at FROM task_llm_profiles WHERE task_id=$1 AND profile_id=$2`,
 		task.ID, llmProfileID).Scan(&restoredStatus, &restoredError, &restoredExhaustedAt, &restoredCreatedAt); err != nil {

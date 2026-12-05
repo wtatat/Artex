@@ -765,6 +765,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/tasks/{id}/control", s.control)
 	mux.HandleFunc("PUT /api/tasks/{id}/llm", s.updateTaskLLMProfiles)
 	mux.HandleFunc("GET /api/tasks/{id}/llm/resolution", s.taskLLMResolutionHandler)
+	mux.HandleFunc("PUT /api/tasks/{id}/llm/session", s.updateTaskSessionLLM)
 	mux.HandleFunc("POST /api/tasks/{id}/intents/{iid}/control", s.controlIntent)
 	mux.HandleFunc("POST /api/tasks/{id}/intents/{iid}/messages", s.sendWorkerMessage)
 	mux.HandleFunc("POST /api/tasks/{id}/intents/{iid}/rerun", s.rerunIntent)    // 重跑单条 blocked/exhausted/stopped 意图
@@ -3814,7 +3815,7 @@ func (s *Server) chat(w http.ResponseWriter, r *http.Request) {
 	humanTurn.MainSeg = segPtr
 	s.engine.emitActivity(t, humanTurn)
 	var ma *agent.MainAgent
-	if s.taskRuntimeAvailable(t, "mainagent") {
+	if s.taskChatModelAvailable(t, fmt.Sprintf("main:%d", mainSeg)) || s.taskRuntimeAvailable(t, "mainagent") {
 		ma = s.agentsForTask(t).main
 	}
 	if ma != nil {

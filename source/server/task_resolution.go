@@ -119,5 +119,22 @@ func (s *Server) taskLLMResolutionHandler(w http.ResponseWriter, r *http.Request
 		}
 		roles[responseKey] = resolved
 	}
-	writeJSON(w, http.StatusOK, roles)
+	taskID, _ := parseTaskID(t.ID)
+	profiles, err := s.m.pg.TaskSessionProfiles(taskID)
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	sessions := map[string]taskLLMResolution{}
+	for key, id := range profiles {
+		p, err := s.m.pg.ProfileByID(id)
+		if err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		sessions[key] = s.resolutionFromProfile(p, "chat")
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"mainagent": roles["mainagent"], "planner": roles["planner"], "worker": roles["worker"], "sessions": sessions,
+	})
 }

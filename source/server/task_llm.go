@@ -544,7 +544,7 @@ func (s *Server) taskRuntimeAvailable(t *Task, agentKeys ...string) bool {
 		if _, _, ok := s.agentBindingProvider(key); ok {
 			continue
 		}
-		if !unboundReady {
+		if !unboundReady && !s.taskRoleChatModelAvailable(t, key) {
 			return false
 		}
 	}
