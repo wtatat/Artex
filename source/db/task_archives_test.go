@@ -157,6 +157,42 @@ VALUES($1,$2,0,'quota_exhausted','balance exhausted',$3,$4,$3)`, task.ID, llmPro
 	if err := d.SetTaskSessionProfile(task.ID, "main:0", &llmProfileID); err != nil {
 		t.Fatal(err)
 	}
+	if err := d.SetTaskReportProfiles(task.ID, TaskReportProfiles{SummaryID: &llmProfileID}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = d.SetTaskAuditCurrentVersion(task.ID, "3.1.0", "archive fixture"); err != nil {
+		t.Fatal(err)
+	}
+	auditCheck, err := d.CreateTaskAuditCheck(task.ID, TaskAuditCheckInput{
+		Title: "archived audit check", WSTGID: "WSTG-CONF-05", ExpectedResult: "preserve audit plan",
+		ActualResult: "preserved result", Status: TaskAuditStatusCompleted,
+		EvidenceRefs: []TaskAuditEvidenceRef{{Kind: "url", Ref: "https://evidence.example.test/archive", Label: "archive proof"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	importedAudit, err := d.ImportTaskAuditResult(task.ID, TaskAuditImportInput{
+		CheckID: auditCheck.ID, Source: "archive-test", ExternalResultID: "archive-result-1", RunID: "archive-run-1",
+		AppVersion: "3.1.0", TestRole: "archive-role", Outcome: TaskAuditOutcomeNoDeviation,
+		Conclusion: "archived conclusion", CheckBasis: "archived check basis", RunBasis: "archived run basis",
+		Observations: []TaskAuditObservationInput{{
+			Stance: TaskAuditStanceSupports, Observation: "archived observation", Basis: "archived observation basis",
+			ArtifactBasis: "archived artifact basis",
+			Artifact:      TaskAuditArtifactInput{Name: "archive.txt", MediaType: "text/plain", ContentBase64: "YXJjaGl2ZWQgYXJ0aWZhY3Q="},
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, phase := range []string{TaskAuditPhaseEvidenceCollection, TaskAuditPhaseReview} {
+		if _, err = d.TransitionTaskAudit(task.ID, phase); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const frozen = "Saved report for archive test"
+	if _, _, err = d.TaskAuditReport(task.ID, true, func(TaskAuditReportData) string { return frozen }); err != nil {
+		t.Fatal(err)
+	}
 	defer func() {
 		_, _ = d.Exec(`DELETE FROM llm_usage WHERE task_id=$1 OR exploration_id=$2`, fmt.Sprint(task.ID), task.ExplorationID)
 		_, _ = d.Exec(`DELETE FROM skill_usage WHERE task_id=$1 OR exploration_id=$2`, task.ID, task.ExplorationID)
@@ -225,6 +261,11 @@ VALUES($1,$2,0,'quota_exhausted','balance exhausted',$3,$4,$3)`, task.ID, llmPro
 	if snapshot.DataCounts["assets"] != 1 || snapshot.DataCounts["exploration_nodes"] < 2 {
 		t.Fatalf("unexpected snapshot counts: %#v", snapshot.DataCounts)
 	}
+	if snapshot.DataCounts["task_audits"] != 1 || snapshot.DataCounts["task_audit_checks"] != 1 || snapshot.DataCounts["task_audit_events"] != 6 ||
+		snapshot.DataCounts["task_audit_artifacts"] != 1 || snapshot.DataCounts["task_audit_attempts"] != 2 ||
+		snapshot.DataCounts["task_audit_results"] != 2 || snapshot.DataCounts["task_audit_observations"] != 2 {
+		t.Fatalf("audit plan was not archived: %#v", snapshot.DataCounts)
+	}
 	if err := d.CompleteTaskArchive(archive.ID, snapshot, "/tmp/test-task.tar.zst", "abc", 100, 50); err != nil {
 		t.Fatal(err)
 	}
@@ -287,6 +328,56 @@ VALUES($1,$2,0,'quota_exhausted','balance exhausted',$3,$4,$3)`, task.ID, llmPro
 	}
 	if live.Name != "cold task" || !live.Paused {
 		t.Fatalf("restored task metadata mismatch: %+v", live)
+	}
+	if stored, err := d.TaskSessionProfile(task.ID, TaskReportSummaryProfile); err != nil || stored == nil || *stored != llmProfileID {
+		t.Fatalf("restored report profile: %v, %v", stored, err)
+	}
+	restoredAudit, err := d.GetTaskAudit(task.ID)
+	if err != nil || restoredAudit == nil || len(restoredAudit.Checks) != 1 {
+		t.Fatalf("restored audit=%+v err=%v", restoredAudit, err)
+	}
+	if saved, ok, err := d.PublishedTaskAuditReport(task.ID); err != nil || !ok || saved != frozen {
+		t.Fatalf("restored report=%q ok=%v err=%v", saved, ok, err)
+	}
+	restoredCheck := restoredAudit.Checks[0]
+	if restoredCheck.ID != auditCheck.ID || restoredCheck.ActualResult != auditCheck.ActualResult ||
+		restoredCheck.SelectedResultID == nil || *restoredCheck.SelectedResultID != *auditCheck.SelectedResultID || restoredCheck.Status != TaskAuditStatusCompleted || len(restoredCheck.EvidenceRefs) != 1 {
+		t.Fatalf("restored audit check=%+v, want %+v", restoredCheck, auditCheck)
+	}
+	restoredHistory, err := d.ListTaskAuditEvents(task.ID, nil, 10)
+	if err != nil || len(restoredHistory) != 6 {
+		t.Fatalf("restored audit history=%+v err=%v", restoredHistory, err)
+	}
+	historyActions := map[string]bool{}
+	for _, event := range restoredHistory {
+		historyActions[event.Action] = true
+	}
+	for _, action := range []string{"check_created", "current_version_changed", "result_imported"} {
+		if !historyActions[action] {
+			t.Fatalf("restored history lacks %s: %+v", action, restoredHistory)
+		}
+	}
+	restoredJournal, err := d.GetTaskAuditJournal(task.ID, TaskAuditJournalFilter{})
+	if err != nil || len(restoredJournal.Attempts) != 2 || len(restoredJournal.Artifacts) != 1 {
+		t.Fatalf("restored journal=%+v err=%v", restoredJournal, err)
+	}
+	restoredAttempt := restoredJournal.Attempts[0]
+	if restoredAttempt.ID != importedAudit.Attempt.ID || restoredAttempt.Result.ID != importedAudit.Attempt.Result.ID ||
+		restoredAttempt.Result.Conclusion != "archived conclusion" || !restoredAttempt.IsCurrentVersion {
+		t.Fatalf("restored attempt=%+v, want %+v", restoredAttempt, importedAudit.Attempt)
+	}
+	restoredArtifact, err := d.TaskAuditArtifactContent(task.ID, restoredJournal.Artifacts[0].SHA256)
+	if err != nil || string(restoredArtifact.Content) != "archived artifact" {
+		t.Fatalf("restored artifact=%+v err=%v", restoredArtifact, err)
+	}
+	restoredTrace, err := d.GetTaskAuditTraceGraph(task.ID, &restoredAttempt.Result.ID)
+	if err != nil || len(restoredTrace.Nodes) != 5 || len(restoredTrace.Edges) != 4 {
+		t.Fatalf("restored trace=%+v err=%v", restoredTrace, err)
+	}
+	for _, edge := range restoredTrace.Edges {
+		if edge.Rationale == "" {
+			t.Fatalf("restored trace edge has no rationale: %+v", edge)
+		}
 	}
 	if err := d.QueryRow(`SELECT count(*) FROM exploration_nodes WHERE exploration_id=$1`, task.ExplorationID).Scan(&nodes); err != nil {
 		t.Fatal(err)

@@ -40,6 +40,8 @@ import { api } from "@/lib/api";
 import type { LLMProfile, Task } from "@/lib/types";
 
 import { AssetsTab } from "./_tabs/assets-tab";
+import { AuditAttemptsTab } from "./_tabs/audit-attempts-tab";
+import { AuditPlanTab } from "./_tabs/audit-plan-tab";
 import { BroadcastTab } from "./_tabs/broadcast-tab";
 import { CoverageGraphTab } from "./_tabs/coverage-graph-tab";
 import { FindingsTab } from "./_tabs/findings-tab";
@@ -53,6 +55,8 @@ import { SessionsTab } from "./_tabs/sessions-tab";
 const TABS = [
   { value: "sessions", label: "Сеанс" },
   { value: "overview", label: "Обзор" },
+  { value: "audit-plan", label: "План проверок" },
+  { value: "audit-attempts", label: "Журнал запусков" },
   { value: "graph", label: "Граф исследования" },
   { value: "broadcast", label: "Лента событий" },
   { value: "findings", label: "Уязвимости" },
@@ -209,7 +213,13 @@ function TaskDetailInner() {
   const [task, setTask] = React.useState<Task | null>(null);
   const [paused, setPaused] = React.useState(false);
   const [loaded, setLoaded] = React.useState(false);
-  const [tab, setTab] = React.useState("sessions");
+  const [tab, setTab] = React.useState(() => {
+    const requested = searchParams.get("tab") ?? "";
+    return TABS.some((item) => item.value === requested) ? requested : "sessions";
+  });
+  const [reportChat, setReportChat] = React.useState<{ taskId: string; session: string }>();
+  const reportSession = reportChat?.taskId === id ? reportChat.session : undefined;
+  const [traceResultID, setTraceResultID] = React.useState(searchParams.get("trace_result") ?? "");
   const [interceptPendingCount, setInterceptPendingCount] = React.useState(0);
   const [profiles, setProfiles] = React.useState<LLMProfile[]>([]);
   const [archiving, setArchiving] = React.useState(false);
@@ -348,7 +358,14 @@ function TaskDetailInner() {
   );
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="flex flex-1 flex-col gap-0">
+    <Tabs
+      value={tab}
+      onValueChange={(selectedTab) => {
+        if (selectedTab === "report") setReportChat(undefined);
+        setTab(selectedTab);
+      }}
+      className="flex flex-1 flex-col gap-0"
+    >
       {/* Top fixed area */}
       <header className="sticky top-0 z-10 flex flex-col gap-2 border-b bg-background/95 px-4 py-2.5 backdrop-blur lg:px-6">
         <div className="flex items-center gap-2">
@@ -418,13 +435,37 @@ function TaskDetailInner() {
       {/* Tab content */}
       <div className="flex-1 p-4 lg:p-6">
         <TabsContent value="sessions" className="mt-0">
-          <SessionsTab taskId={id} />
+          <SessionsTab
+            taskId={id}
+            onOpenReport={(session) => {
+              setReportChat({ taskId: id, session });
+              setTab("report");
+            }}
+          />
         </TabsContent>
         <TabsContent value="overview" className="mt-0">
           <OverviewTab taskId={id} />
         </TabsContent>
+        <TabsContent value="audit-plan" className="mt-0">
+          <AuditPlanTab
+            taskId={id}
+            onOpenReport={() => {
+              setReportChat(undefined);
+              setTab("report");
+            }}
+          />
+        </TabsContent>
+        <TabsContent value="audit-attempts" className="mt-0">
+          <AuditAttemptsTab
+            taskId={id}
+            onOpenTrace={(resultId) => {
+              setTraceResultID(String(resultId));
+              setTab("graph");
+            }}
+          />
+        </TabsContent>
         <TabsContent value="graph" className="mt-0">
-          <GraphTab taskId={id} />
+          <GraphTab taskId={id} requestedResultId={traceResultID || undefined} />
         </TabsContent>
         <TabsContent value="broadcast" className="mt-0">
           <BroadcastTab taskId={id} />
@@ -445,7 +486,12 @@ function TaskDetailInner() {
           <InterceptTab taskId={id} />
         </TabsContent>
         <TabsContent value="report" className="mt-0">
-          <ReportTab taskId={id} />
+          <ReportTab
+            taskId={id}
+            revision={reportSession ? undefined : searchParams.get("report_revision") || undefined}
+            session={reportSession}
+            profiles={profiles}
+          />
         </TabsContent>
       </div>
     </Tabs>

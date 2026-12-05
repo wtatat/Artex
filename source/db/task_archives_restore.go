@@ -92,6 +92,13 @@ WHERE relation.source_task_id=$1 LIMIT 1`, taskID).Scan(&dependent)
 		{`DELETE FROM task_asset_links WHERE task_id=$1`, []any{taskID}},
 		{`DELETE FROM task_llm_profiles WHERE task_id=$1`, []any{taskID}},
 		{`DELETE FROM task_session_llm_profiles WHERE task_id=$1`, []any{taskID}},
+		{`DELETE FROM task_audit_observations WHERE task_id=$1`, []any{taskID}},
+		{`DELETE FROM task_audit_results WHERE task_id=$1`, []any{taskID}},
+		{`DELETE FROM task_audit_attempts WHERE task_id=$1`, []any{taskID}},
+		{`DELETE FROM task_audit_artifacts WHERE task_id=$1`, []any{taskID}},
+		{`DELETE FROM task_audit_events WHERE task_id=$1`, []any{taskID}},
+		{`DELETE FROM task_audit_checks WHERE task_id=$1`, []any{taskID}},
+		{`DELETE FROM task_audits WHERE task_id=$1`, []any{taskID}},
 		{`DELETE FROM task_scope WHERE task_id=$1`, []any{taskID}},
 		{`DELETE FROM task_constraints WHERE exploration_id=$1`, []any{expID}},
 		{`DELETE FROM activity WHERE exploration_id=$1`, []any{expID}},
@@ -258,6 +265,11 @@ WHERE archive.id=$1 FOR UPDATE OF archive,task`, archiveID).Scan(&taskID, &expID
 			return nil, fmt.Errorf("restore %s: %w", table, err)
 		}
 	}
+	for _, table := range []string{"task_audits", "task_audit_checks", "task_audit_artifacts", "task_audit_attempts", "task_audit_results", "task_audit_observations", "task_audit_events"} {
+		if err := insertArchiveRows(tx, table, remappedTables[table]); err != nil {
+			return nil, fmt.Errorf("restore %s: %w", table, err)
+		}
+	}
 	if warning, err := restoreTaskScopes(tx, remappedTables["task_scope"]); err != nil {
 		return nil, err
 	} else {
@@ -390,9 +402,27 @@ func insertArchiveRows(tx *sql.Tx, table string, raw json.RawMessage) error {
 			return err
 		}
 	}
+	if table == "task_audits" && len(raw) > 0 {
+		var rows []map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &rows); err != nil {
+			return err
+		}
+		for _, row := range rows {
+			if len(row["current_app_version"]) == 0 || string(row["current_app_version"]) == "null" {
+				row["current_app_version"] = json.RawMessage(`""`)
+			}
+		}
+		var err error
+		raw, err = json.Marshal(rows)
+		if err != nil {
+			return err
+		}
+	}
 	allowed := map[string]bool{
 		"exploration_nodes": true, "exploration_edges": true, "exploration_anchors": true,
 		"task_constraints": true, "activity": true, "task_asset_links": true, "findings": true,
+		"task_audits": true, "task_audit_checks": true, "task_audit_events": true,
+		"task_audit_artifacts": true, "task_audit_attempts": true, "task_audit_results": true, "task_audit_observations": true,
 		"llm_records": true, "llm_usage": true, "skill_usage": true, "tool_usage": true,
 		"side_question_sessions": true, "side_question_requests": true,
 	}
@@ -680,12 +710,19 @@ func restoreTaskSessionProfiles(tx *sql.Tx, raw json.RawMessage) ([]string, erro
 	warnings := []string{}
 	for _, row := range rows {
 		profileID, _ := jsonInt64(row["profile_id"])
+		key, _ := row["session_key"].(string)
 		if !rowExists(tx, "llm_profiles", profileID) {
-			warnings = append(warnings, fmt.Sprintf("Модель чата #%d удалена; чат использует настройки задачи", profileID))
+			purpose := "чата"
+			switch key {
+			case TaskReportSummaryProfile:
+				purpose = "сводок"
+			case TaskReportDraftProfile:
+				purpose = "черновика"
+			}
+			warnings = append(warnings, fmt.Sprintf("Профиль %s #%d удалён. Применяются настройки задачи", purpose, profileID))
 			continue
 		}
 		taskID, _ := jsonInt64(row["task_id"])
-		key, _ := row["session_key"].(string)
 		if _, err := tx.Exec(`INSERT INTO task_session_llm_profiles(task_id,session_key,profile_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, taskID, key, profileID); err != nil {
 			return nil, err
 		}

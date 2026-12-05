@@ -708,6 +708,156 @@ CREATE TABLE IF NOT EXISTS task_session_llm_profiles (
 );
 CREATE INDEX IF NOT EXISTS idx_task_session_llm_profile ON task_session_llm_profiles(profile_id);
 
+CREATE TABLE IF NOT EXISTS task_audits (
+    task_id     BIGINT PRIMARY KEY REFERENCES tasks(id) ON DELETE CASCADE,
+    phase       TEXT NOT NULL DEFAULT 'planning'
+                  CHECK (phase IN ('planning','evidence_collection','review')),
+    completed_at TIMESTAMPTZ,
+    current_app_version TEXT NOT NULL DEFAULT '',
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- NULL marks an audit created before plan results were linked to the journal.
+ALTER TABLE task_audits ADD COLUMN IF NOT EXISTS evidence_revision SMALLINT;
+ALTER TABLE task_audits ALTER COLUMN evidence_revision SET DEFAULT 1;
+ALTER TABLE task_audits ADD COLUMN IF NOT EXISTS current_app_version TEXT NOT NULL DEFAULT '';
+DROP TRIGGER IF EXISTS trg_task_audits_upd ON task_audits;
+CREATE TRIGGER trg_task_audits_upd BEFORE UPDATE ON task_audits
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE IF NOT EXISTS task_audit_checks (
+    id              BIGSERIAL PRIMARY KEY,
+    task_id         BIGINT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    title           TEXT NOT NULL,
+    wstg_id         TEXT NOT NULL DEFAULT '',
+    expected_result TEXT NOT NULL DEFAULT '',
+    actual_result   TEXT NOT NULL DEFAULT '',
+    status          TEXT NOT NULL DEFAULT 'pending'
+                      CHECK (status IN ('pending','in_progress','completed','not_applicable','blocked')),
+    status_reason   TEXT NOT NULL DEFAULT '',
+    evidence_refs   JSONB NOT NULL DEFAULT '[]',
+    gap_reason      TEXT NOT NULL DEFAULT '',
+    gap_accepted_at TIMESTAMPTZ,
+    position        INTEGER NOT NULL DEFAULT 0,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT ck_task_audit_gap CHECK (
+        (gap_accepted_at IS NULL AND gap_reason='') OR
+        (gap_accepted_at IS NOT NULL AND gap_reason<>'')
+    )
+);
+ALTER TABLE task_audit_checks ADD COLUMN IF NOT EXISTS selected_result_id BIGINT;
+CREATE INDEX IF NOT EXISTS idx_task_audit_checks_order ON task_audit_checks(task_id, position, id);
+DROP TRIGGER IF EXISTS trg_task_audit_checks_upd ON task_audit_checks;
+CREATE TRIGGER trg_task_audit_checks_upd BEFORE UPDATE ON task_audit_checks
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE IF NOT EXISTS task_audit_artifacts (
+    task_id        BIGINT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    sha256         TEXT NOT NULL CHECK (sha256 ~ '^[0-9a-f]{64}$'),
+    name           TEXT NOT NULL,
+    media_type     TEXT NOT NULL DEFAULT 'application/octet-stream',
+    size_bytes     BIGINT NOT NULL CHECK (size_bytes >= 0),
+    content_base64 TEXT NOT NULL,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (task_id, sha256)
+);
+
+CREATE TABLE IF NOT EXISTS task_audit_attempts (
+    id                 BIGSERIAL PRIMARY KEY,
+    task_id            BIGINT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    check_id           BIGINT NOT NULL REFERENCES task_audit_checks(id) ON DELETE CASCADE,
+    source             TEXT NOT NULL DEFAULT 'manual',
+    external_result_id TEXT NOT NULL,
+    import_hash        TEXT NOT NULL,
+    run_id             TEXT NOT NULL,
+    app_version        TEXT NOT NULL,
+    test_role          TEXT NOT NULL,
+    outcome            TEXT NOT NULL CHECK (outcome IN (
+                           'no_deviation','deviation_found','execution_failed','not_performed','recorded'
+                       )),
+    basis              TEXT NOT NULL,
+    created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (task_id, source, external_result_id)
+);
+DO $$ BEGIN
+    IF EXISTS (SELECT FROM pg_constraint WHERE conrelid='task_audit_attempts'::regclass
+        AND conname='task_audit_attempts_outcome_check' AND pg_get_constraintdef(oid) NOT LIKE '%recorded%') THEN
+        ALTER TABLE task_audit_attempts DROP CONSTRAINT task_audit_attempts_outcome_check;
+        ALTER TABLE task_audit_attempts ADD CONSTRAINT task_audit_attempts_outcome_check
+            CHECK (outcome IN ('no_deviation','deviation_found','execution_failed','not_performed','recorded'));
+    END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS idx_task_audit_attempts_task ON task_audit_attempts(task_id, id DESC);
+CREATE INDEX IF NOT EXISTS idx_task_audit_attempts_check_version ON task_audit_attempts(task_id,check_id,app_version);
+CREATE INDEX IF NOT EXISTS idx_task_audit_attempts_run ON task_audit_attempts(task_id, run_id);
+
+CREATE TABLE IF NOT EXISTS task_audit_results (
+    id          BIGSERIAL PRIMARY KEY,
+    task_id     BIGINT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    attempt_id  BIGINT NOT NULL UNIQUE REFERENCES task_audit_attempts(id) ON DELETE CASCADE,
+    check_id    BIGINT NOT NULL REFERENCES task_audit_checks(id) ON DELETE CASCADE,
+    conclusion  TEXT NOT NULL,
+    check_basis TEXT NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE task_audit_results ADD COLUMN IF NOT EXISTS check_title TEXT;
+ALTER TABLE task_audit_results ADD COLUMN IF NOT EXISTS wstg_id TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_audit_result_identity ON task_audit_results(task_id,check_id,id);
+DO $$ BEGIN
+    IF EXISTS (SELECT FROM pg_constraint WHERE conrelid='task_audit_checks'::regclass
+        AND conname='fk_audit_selected_result' AND cardinality(conkey)=1) THEN
+        ALTER TABLE task_audit_checks DROP CONSTRAINT fk_audit_selected_result;
+    END IF;
+    IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid='task_audit_checks'::regclass AND conname='fk_audit_selected_result') THEN
+        ALTER TABLE task_audit_checks ADD CONSTRAINT fk_audit_selected_result FOREIGN KEY (task_id,id,selected_result_id)
+            REFERENCES task_audit_results(task_id,check_id,id) DEFERRABLE INITIALLY DEFERRED;
+    END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS idx_task_audit_results_task ON task_audit_results(task_id, id DESC);
+CREATE INDEX IF NOT EXISTS idx_task_audit_results_check ON task_audit_results(check_id, id DESC);
+
+CREATE TABLE IF NOT EXISTS task_audit_observations (
+    id              BIGSERIAL PRIMARY KEY,
+    task_id         BIGINT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    result_id       BIGINT NOT NULL REFERENCES task_audit_results(id) ON DELETE CASCADE,
+    stance          TEXT NOT NULL CHECK (stance IN ('supports','contradicts','hypothesis')),
+    observation     TEXT NOT NULL,
+    basis           TEXT NOT NULL,
+    artifact_sha256 TEXT,
+    artifact_basis  TEXT NOT NULL,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    FOREIGN KEY (task_id, artifact_sha256)
+        REFERENCES task_audit_artifacts(task_id, sha256) ON DELETE RESTRICT
+);
+ALTER TABLE task_audit_observations ALTER COLUMN artifact_sha256 DROP NOT NULL;
+ALTER TABLE task_audit_observations ADD COLUMN IF NOT EXISTS evidence_ref JSONB;
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid='task_audit_observations'::regclass AND conname='ck_audit_observation_source') THEN
+        ALTER TABLE task_audit_observations ADD CONSTRAINT ck_audit_observation_source
+            CHECK ((artifact_sha256 IS NULL) <> (evidence_ref IS NULL));
+    END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS idx_task_audit_observations_result ON task_audit_observations(result_id, stance, id);
+CREATE INDEX IF NOT EXISTS idx_task_audit_observations_artifact ON task_audit_observations(task_id, artifact_sha256);
+
+CREATE TABLE IF NOT EXISTS task_audit_events (
+    id         BIGSERIAL PRIMARY KEY,
+    task_id    BIGINT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    check_id   BIGINT REFERENCES task_audit_checks(id) ON DELETE SET NULL,
+    action     TEXT NOT NULL,
+    reason     TEXT NOT NULL DEFAULT '',
+    before     JSONB,
+    after      JSONB,
+    actor      TEXT NOT NULL DEFAULT 'operator',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE task_audit_events ADD COLUMN IF NOT EXISTS report_markdown TEXT;
+ALTER TABLE task_audit_events ADD COLUMN IF NOT EXISTS report_input JSONB;
+CREATE INDEX IF NOT EXISTS idx_task_audit_events_task ON task_audit_events(task_id, id DESC);
+CREATE INDEX IF NOT EXISTS idx_task_audit_events_check ON task_audit_events(check_id, id DESC)
+    WHERE check_id IS NOT NULL;
+
 -- Ordered task-level LLM failover chain. A quota-exhausted entry is skipped
 -- until the user saves/resets the chain, which clears all failure state.
 CREATE TABLE IF NOT EXISTS task_llm_profiles (
@@ -1119,6 +1269,17 @@ CREATE TABLE IF NOT EXISTS findings (
 ALTER TABLE findings ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending';
 ALTER TABLE findings ADD COLUMN IF NOT EXISTS name   TEXT NOT NULL DEFAULT '';
 ALTER TABLE findings ADD COLUMN IF NOT EXISTS report TEXT NOT NULL DEFAULT '';
+ALTER TABLE findings ADD COLUMN IF NOT EXISTS report_details JSONB;
+
+CREATE TABLE IF NOT EXISTS finding_regression_templates (
+    id           BIGSERIAL PRIMARY KEY,
+    name         TEXT NOT NULL,
+    verification TEXT NOT NULL,
+    test_url     TEXT NOT NULL DEFAULT '',
+    code_version TEXT NOT NULL DEFAULT '',
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_finding_regression_template_name ON finding_regression_templates(lower(name));
 CREATE INDEX IF NOT EXISTS idx_findings_task ON findings(task_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_findings_time ON findings(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_findings_status ON findings(status, created_at DESC);

@@ -120,34 +120,6 @@ func (s *Store) writeBody(r io.Reader, expectedLength int64, expectedHash string
 	return hash, d.Sync()
 }
 
-// StageFindingsExport freezes bindings/report versions and makes private body
-// copies before the HTTP response is started. The caller owns and removes dest.
-func (s *Store) StageFindingsExport(ctx context.Context, findings []*db.DBFinding, dest string, copyBodies bool) error {
-	return s.DB.WithEvidenceTx(ctx, func(tx *sql.Tx) error {
-		var snapshots []db.TrafficEvidenceSnapshot
-		for _, f := range findings {
-			list, err := db.FindingTrafficTx(tx, f.ID)
-			if err != nil {
-				return err
-			}
-			f.TrafficBindings = list.Bindings
-			f.TrafficCount = len(list.Bindings)
-			f.EvidenceVersion = list.Version
-			f.ReportEvidenceVersion = list.ReportVersion
-			if err = tx.QueryRow(`SELECT report FROM findings WHERE id=$1`, f.ID).Scan(&f.Report); err != nil {
-				return err
-			}
-			for _, b := range list.Bindings {
-				snapshots = append(snapshots, b.Snapshot)
-			}
-		}
-		if copyBodies {
-			return s.copySnapshots(snapshots, dest)
-		}
-		return nil
-	})
-}
-
 func (s *Store) prepare(ctx context.Context, refs []db.TrafficRef) ([]db.PreparedTrafficEvidence, error) {
 	refs, err := db.NormalizeTrafficRefs(refs)
 	if err != nil {

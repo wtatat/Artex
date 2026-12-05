@@ -1,99 +1,54 @@
-// Package report renders a deliverable Markdown report from the exploration
-// graph: confirmed findings (with severity/evidence) (docs §15 P5).
+// Package report renders the task report and portable exports.
 package report
 
 import (
-	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/Autumn-27/artex/db"
 )
 
-// Input bundles what the report needs.
-type Input struct {
-	Title       string
-	Goal        string
-	GeneratedAt time.Time
-	AssetCounts map[string]int
-	Findings    []*db.Node
-}
+type Input = db.TaskAuditReportData
 
-type findingView struct {
-	VulnClass string
-	Name      string
-	Severity  string
-	Summary   string
-	PoC       string
-}
-
-func parseFinding(n *db.Node) findingView {
-	var p struct {
-		VulnClass string `json:"vulnclass"`
-		Name      string `json:"name"`
-		Severity  string `json:"severity"`
-		Summary   string `json:"summary"`
-		Evidence  struct {
-			PoC string `json:"poc"`
-		} `json:"evidence"`
+func writeTaskOverview(b *strings.Builder, in Input, findings int) {
+	fmt.Fprintf(b, "# Отчёт о проверке — %s\n\n", reportMarkdownText(nz(exportText(in.Title), "Задача без названия")))
+	fmt.Fprintf(b, "- Цель задачи — %s\n", reportMarkdownText(nz(exportText(in.Goal), "Не задана")))
+	fmt.Fprintf(b, "- Сформирован %s\n\n", in.GeneratedAt.Format("2006-01-02 15:04:05 MST"))
+	fmt.Fprintf(b, "## Сводка\n\n- Находок в отчёте — **%d**\n", findings)
+	if len(in.AssetCounts) > 0 {
+		types := make([]string, 0, len(in.AssetCounts))
+		for key := range in.AssetCounts {
+			types = append(types, key)
+		}
+		sort.Strings(types)
+		assets := make([]string, 0, len(types))
+		for _, key := range types {
+			assets = append(assets, fmt.Sprintf("%s %d", reportMarkdownText(exportText(key)), in.AssetCounts[key]))
+		}
+		fmt.Fprintf(b, "- Активы — %s\n", strings.Join(assets, " · "))
 	}
-	_ = json.Unmarshal(n.Payload, &p)
-	return findingView{p.VulnClass, p.Name, p.Severity, p.Summary, p.Evidence.PoC}
+	b.WriteString("\n")
 }
 
-var sevRank = map[string]int{"critical": 0, "high": 1, "medium": 2, "low": 3, "": 4}
-
-// Markdown renders the report.
+// Markdown keeps the in-app audit and trace links alongside the report findings.
 func Markdown(in Input) string {
+	rows := PortableFindings(in.ReportFindings)
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Отчёт о тестировании на проникновение — %s\n\n", nz(in.Title, "Задача без названия"))
-	fmt.Fprintf(&b, "- **Цель задачи**: %s\n", nz(in.Goal, "(не задано)"))
-	fmt.Fprintf(&b, "- **Время формирования**: %s\n\n", in.GeneratedAt.Format("2006-01-02 15:04:05"))
-
-	// summary
-	fmt.Fprintf(&b, "## Сводка\n\n")
-	fmt.Fprintf(&b, "- Подтверждённые уязвимости: **%d**\n", len(in.Findings))
-	fmt.Fprintf(&b, "- Активы: ")
-	var types []string
-	for t := range in.AssetCounts {
-		types = append(types, t)
+	writeTaskOverview(&b, in, len(rows))
+	b.WriteString(auditMarkdown(in.Audit))
+	b.WriteString(auditJournalMarkdown(in.AuditJournal))
+	findingsSection(&b, rows, false)
+	if in.Audit != nil {
+		auditExceptions(&b, in.Audit.Checks)
 	}
-	sort.Strings(types)
-	for i, t := range types {
-		if i > 0 {
-			b.WriteString("、")
-		}
-		fmt.Fprintf(&b, "%s %d", t, in.AssetCounts[t])
-	}
-	b.WriteString("\n\n")
-
-	// findings
-	fmt.Fprintf(&b, "## Уязвимости\n\n")
-	if len(in.Findings) == 0 {
-		b.WriteString("_Подтверждённых уязвимостей в этой проверке нет._\n\n")
-	} else {
-		fs := make([]findingView, 0, len(in.Findings))
-		for _, n := range in.Findings {
-			fs = append(fs, parseFinding(n))
-		}
-		sort.SliceStable(fs, func(i, j int) bool { return sevRank[fs[i].Severity] < sevRank[fs[j].Severity] })
-		for i, f := range fs {
-			fmt.Fprintf(&b, "### %d. [%s] %s\n\n", i+1, strings.ToUpper(nz(f.Severity, "info")), nz(f.Name, nz(f.VulnClass, "Без категории")))
-			fmt.Fprintf(&b, "%s\n\n", nz(f.Summary, ""))
-			if f.PoC != "" {
-				fmt.Fprintf(&b, "**PoC / доказательства:**\n\n```\n%s\n```\n\n", f.PoC)
-			}
-		}
-	}
-
+	embeddedFindingFiles(&b, rows)
 	return b.String()
 }
 
-func nz(s, d string) string {
+func nz(s, fallback string) string {
 	if strings.TrimSpace(s) == "" {
-		return d
+		return fallback
 	}
 	return s
 }

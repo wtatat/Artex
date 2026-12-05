@@ -3,198 +3,198 @@ package report
 import (
 	"bytes"
 	"encoding/csv"
+	"encoding/json"
 	"fmt"
-	"path"
-	"regexp"
-	"sort"
 	"strings"
 	"time"
 
 	"github.com/Autumn-27/artex/db"
 )
 
-// 发现页「导出」用的渲染:把一批 findings 表行渲染成汇总 Markdown、单条 Markdown、
-// 或 CSV。JSON 由 server 层直接用 DTO 序列化,不在此处。
+var reportLiteral = strings.NewReplacer(
+	"&", "&amp;", "<", "&lt;", ">", "&gt;", "\\", "\\\\",
+	"`", "\\`", "*", "\\*", "_", "\\_", "[", "\\[", "]", "\\]", "|", "\\|",
+)
 
-// sortFindingsForExport 按严重等级降序、再按时间倒序排,与汇总报告的分组一致。
-func sortFindingsForExport(fs []*db.DBFinding) {
-	sort.SliceStable(fs, func(i, j int) bool {
-		ri, rj := sevRank[fs[i].Severity], sevRank[fs[j].Severity]
-		if ri != rj {
-			return ri < rj // sevRank 越小越严重
+func reportMarkdownText(text string) string { return reportLiteral.Replace(text) }
+
+// PortableFindings prepares the saved fields shared by all export formats.
+func PortableFindings(findings []db.FindingReportEntry) []db.FindingReportEntry {
+	result := make([]db.FindingReportEntry, len(findings))
+	for i, finding := range findings {
+		finding.TaskDescription = exportText(finding.TaskDescription)
+		finding.Name = exportText(finding.Name)
+		finding.VulnClass = exportText(finding.VulnClass)
+		finding.Severity = exportText(finding.Severity)
+		finding.Status = exportText(finding.Status)
+		finding.Details = cleanFindingReport(finding.Details)
+		finding.Details.CVSS, _ = normalizeCVSS(finding.Details.CVSS)
+		if finding.Details.CVSS == nil {
+			finding.Details.CVSSReason = nz(finding.Details.CVSSReason, missingCVSS)
 		}
-		return fs[i].CreatedAt.After(fs[j].CreatedAt)
-	})
+		finding.Details.Fixture, _ = anonymizeRegressionFixture(finding.Details.Fixture)
+		finding.Traffic = append([]db.FindingReportEvidence(nil), finding.Traffic...)
+		for j := range finding.Traffic {
+			item := &finding.Traffic[j]
+			item.Role = exportText(item.Role)
+			item.Method = exportText(item.Method)
+		}
+		result[i] = finding
+	}
+	return result
 }
 
-// findingTitle 取漏洞可读标题:名称 → 类别 → 「未分类」。
-func findingTitle(f *db.DBFinding) string {
+func findingTitle(f db.FindingReportEntry) string {
 	return nz(f.Name, nz(f.VulnClass, "Без категории"))
 }
 
-// FindingsMarkdown 把一批 findings 整合成一份汇总报告(摘要 + 按严重等级分组,
-// 每条含类别/状态/所属任务/证据/详细报告)。
-func FindingsMarkdown(fs []*db.DBFinding, generatedAt time.Time) string {
-	items := append([]*db.DBFinding(nil), fs...)
-	sortFindingsForExport(items)
+func findingStem(id int64) string     { return fmt.Sprintf("finding-%d", id) }
+func evidenceHeading(id int64) string { return fmt.Sprintf("E-F%d", id) }
+func fixtureHeading(id int64) string  { return fmt.Sprintf("Fixture-F%d", id) }
+func evidencePath(id int64) string    { return "evidence/" + findingStem(id) + ".md" }
+func fixturePath(id int64) string     { return "fixtures/" + findingStem(id) + ".json" }
 
-	var b strings.Builder
-	b.WriteString("# Сводный отчёт об уязвимостях\n\n")
-	fmt.Fprintf(&b, "- **Время формирования**: %s\n", generatedAt.Format("2006-01-02 15:04:05"))
-	fmt.Fprintf(&b, "- **Всего уязвимостей**: %d\n\n", len(items))
-
-	// 摘要:各严重等级计数。
-	counts := map[string]int{}
-	for _, f := range items {
-		counts[f.Severity]++
+func evidenceLink(f db.FindingReportEntry, zip bool) string {
+	ref := "#" + strings.ToLower(evidenceHeading(f.ID))
+	if zip {
+		ref = evidencePath(f.ID)
 	}
-	b.WriteString("## Сводка\n\n")
-	b.WriteString("| Серьёзность | Количество |\n| --- | --- |\n")
-	for _, s := range []struct{ key, label string }{
-		{"critical", "Критический"}, {"high", "Высокий"}, {"medium", "Средний"}, {"low", "Низкий"},
-	} {
-		fmt.Fprintf(&b, "| %s | %d |\n", s.label, counts[s.key])
+	return fmt.Sprintf("[%s](%s)", evidenceHeading(f.ID), ref)
+}
+
+func fixtureLink(f db.FindingReportEntry, zip bool) string {
+	ref := "#" + strings.ToLower(fixtureHeading(f.ID))
+	if zip {
+		ref = fixturePath(f.ID)
+	}
+	return fmt.Sprintf("[%s](%s)", fixtureHeading(f.ID), ref)
+}
+
+func findingReportMarkdown(b *strings.Builder, f db.FindingReportEntry, zip bool) {
+	details := f.Details
+	write := func(label, text string) {
+		fmt.Fprintf(b, "- %s — %s\n", label, reportMarkdownText(nz(text, "Нет данных")))
+	}
+	if f.TaskID != nil {
+		fmt.Fprintf(b, "- Задача #%d\n", *f.TaskID)
+	}
+	write("Статус", f.Status)
+	write("Серьёзность", f.Severity)
+	if f.VulnClass != "" {
+		write("Класс", f.VulnClass)
+	}
+	write("Затронутая версия", details.AffectedVersion)
+	write("Ожидаемое поведение", details.Expected)
+	write("Наблюдаемое поведение", details.Observed)
+	fmt.Fprintf(b, "- Доказательство — %s\n", evidenceLink(f, zip))
+	write("Влияние", details.Impact)
+	write("Рекомендация по исправлению", details.Remediation)
+	write("Как проверить исправление", details.Verification)
+	if details.TestURL != "" {
+		fmt.Fprintf(b, "- [Регрессионный тест](<%s>)\n", details.TestURL)
+	}
+	if details.CodeVersion != "" {
+		write("Версия кода", details.CodeVersion)
+	}
+	if len(details.Fixture) > 0 {
+		fmt.Fprintf(b, "- Обезличенная фикстура — %s\n", fixtureLink(f, zip))
+	}
+	if cvss := details.CVSS; cvss != nil {
+		fmt.Fprintf(b, "- CVSS %s — %.1f · `%s`\n", cvss.Version, *cvss.Score, cvss.Vector)
+	} else {
+		fmt.Fprintf(b, "- CVSS — без оценки. %s\n", reportMarkdownText(details.CVSSReason))
+	}
+	if details.EvidenceVersion != nil && *details.EvidenceVersion != f.EvidenceVersion {
+		b.WriteString("- Доказательства изменились после сохранения пояснения. Требуется повторный просмотр.\n")
 	}
 	b.WriteString("\n")
-
-	if len(items) == 0 {
-		b.WriteString("_Подходящие уязвимости не найдены._\n")
-		return b.String()
-	}
-
-	b.WriteString("## Уязвимости\n\n")
-	for i, f := range items {
-		fmt.Fprintf(&b, "### %d. [%s] %s\n\n", i+1, strings.ToUpper(nz(f.Severity, "info")), findingTitle(f))
-		if f.VulnClass != "" {
-			fmt.Fprintf(&b, "- **Класс**: %s\n", f.VulnClass)
-		}
-		fmt.Fprintf(&b, "- **Статус**: %s\n", nz(f.Status, "pending"))
-		if desc := strings.TrimSpace(f.TaskDescription); desc != "" {
-			fmt.Fprintf(&b, "- **Задача**: %s\n", desc)
-		}
-		fmt.Fprintf(&b, "- **Время обнаружения**: %s\n\n", f.CreatedAt.Format("2006-01-02 15:04:05"))
-		if s := strings.TrimSpace(f.Summary); s != "" {
-			fmt.Fprintf(&b, "%s\n\n", s)
-		}
-		if e := strings.TrimSpace(f.Evidence); e != "" {
-			fmt.Fprintf(&b, "**Доказательства:**\n\n```\n%s\n```\n\n", e)
-		}
-		if rep := strings.TrimSpace(f.Report); rep != "" {
-			b.WriteString("**Подробный отчёт:**\n\n")
-			b.WriteString(rep)
-			b.WriteString("\n\n")
-		}
-		b.WriteString(findingTrafficMarkdown(f, false))
-		b.WriteString("---\n\n")
-	}
-	return b.String()
 }
 
-// SingleFindingMarkdown 渲染单条漏洞为一份独立 Markdown(用于「一漏洞一文件」打包)。
-func SingleFindingMarkdown(f *db.DBFinding, generatedAt time.Time) string {
-	var b strings.Builder
-	fmt.Fprintf(&b, "# [%s] %s\n\n", strings.ToUpper(nz(f.Severity, "info")), findingTitle(f))
-	if f.VulnClass != "" {
-		fmt.Fprintf(&b, "- **Класс**: %s\n", f.VulnClass)
+func findingsSection(b *strings.Builder, rows []db.FindingReportEntry, zip bool) {
+	b.WriteString("## Находки\n\n")
+	if len(rows) == 0 {
+		b.WriteString("Находок для этого отчёта нет.\n\n")
 	}
-	fmt.Fprintf(&b, "- **Серьёзность**: %s\n", nz(f.Severity, "info"))
-	fmt.Fprintf(&b, "- **Статус**: %s\n", nz(f.Status, "pending"))
-	if desc := strings.TrimSpace(f.TaskDescription); desc != "" {
-		fmt.Fprintf(&b, "- **Задача**: %s\n", desc)
+	for _, f := range rows {
+		fmt.Fprintf(b, "### F%d · %s\n\n", f.ID, reportMarkdownText(findingTitle(f)))
+		findingReportMarkdown(b, f, zip)
+		if zip {
+			fmt.Fprintf(b, "[Карточка находки](%s.md)\n\n", findingStem(f.ID))
+		}
 	}
-	fmt.Fprintf(&b, "- **Время обнаружения**: %s\n", f.CreatedAt.Format("2006-01-02 15:04:05"))
-	fmt.Fprintf(&b, "- **Время формирования**: %s\n\n", generatedAt.Format("2006-01-02 15:04:05"))
-	if s := strings.TrimSpace(f.Summary); s != "" {
-		fmt.Fprintf(&b, "## Обзор\n\n%s\n\n", s)
-	}
-	if e := strings.TrimSpace(f.Evidence); e != "" {
-		fmt.Fprintf(&b, "## Доказательства\n\n```\n%s\n```\n\n", e)
-	}
-	if rep := strings.TrimSpace(f.Report); rep != "" {
-		b.WriteString("## Подробный отчёт\n\n")
-		b.WriteString(rep)
-		b.WriteString("\n")
-	}
-	b.WriteString(findingTrafficMarkdown(f, true))
-	return b.String()
 }
 
-var unsafeFilenameChars = regexp.MustCompile(`[^\p{Han}\p{L}\p{N}._-]+`)
-
-// FindingFilename 为「一漏洞一文件」生成安全的 .md 文件名,形如
-// `critical_SQL注入_#123.md`。去掉路径分隔符与控制字符,避免 zip 内非法路径。
-func FindingFilename(f *db.DBFinding) string {
-	sev := nz(f.Severity, "info")
-	title := findingTitle(f)
-	name := fmt.Sprintf("%s_%s_#%d", sev, title, f.ID)
-	name = unsafeFilenameChars.ReplaceAllString(name, "_")
-	name = strings.Trim(name, "._")
-	if name == "" {
-		name = fmt.Sprintf("finding_%d", f.ID)
+func findingEvidenceMarkdown(b *strings.Builder, f db.FindingReportEntry) {
+	fmt.Fprintf(b, "### %s\n\n", evidenceHeading(f.ID))
+	if f.Details.Evidence != "" {
+		fmt.Fprintf(b, "%s\n\n", reportMarkdownText(f.Details.Evidence))
+	} else {
+		b.WriteString("Пояснение к доказательству пока не заполнено.\n\n")
 	}
-	// 防御性:再剥一层路径,杜绝 zip slip。
-	name = path.Base(name)
-	if len(name) > 120 {
-		name = name[:120]
+	if len(f.Traffic) == 0 {
+		return
 	}
-	return name + ".md"
+	b.WriteString("| Запись | Роль | Метод | Код ответа |\n| --- | --- | --- | --- |\n")
+	for _, item := range f.Traffic {
+		fmt.Fprintf(b, "| #%d | %s | %s | %d |\n", item.ID,
+			reportMarkdownText(item.Role), reportMarkdownText(item.Method), item.Status)
+	}
+	b.WriteString("\n")
 }
 
-// FindingsCSV 把一批 findings 渲染成 CSV(带 UTF-8 BOM,便于 Excel 正确识别中文)。
-// 不含大段 report/evidence 全文,只放摘要类字段;需要全文用 Markdown/JSON 导出。
-func FindingsCSV(fs []*db.DBFinding) []byte {
-	items := append([]*db.DBFinding(nil), fs...)
-	sortFindingsForExport(items)
+func embeddedFindingFiles(b *strings.Builder, rows []db.FindingReportEntry) {
+	if len(rows) == 0 {
+		return
+	}
+	b.WriteString("## Доказательства и фикстуры\n\n")
+	for _, f := range rows {
+		findingEvidenceMarkdown(b, f)
+		if len(f.Details.Fixture) != 0 {
+			fmt.Fprintf(b, "### %s\n\n```json\n%s```\n\n", fixtureHeading(f.ID), fixtureJSON(f.Details.Fixture))
+		}
+	}
+}
 
+func fixtureJSON(raw json.RawMessage) []byte {
 	var buf bytes.Buffer
-	buf.WriteString("\xEF\xBB\xBF") // UTF-8 BOM
-	w := csv.NewWriter(&buf)
-	_ = w.Write([]string{"ID", "Название", "Категория", "Уровень серьёзности", "Статус", "Задача", "Время обнаружения", "Обзор", "Число записей трафика", "ID доказательств трафика"})
-	for _, f := range items {
-		_ = w.Write([]string{
-			fmt.Sprintf("%d", f.ID),
-			findingTitle(f),
-			f.VulnClass,
-			nz(f.Severity, "info"),
-			nz(f.Status, "pending"),
-			f.TaskDescription,
-			f.CreatedAt.Format("2006-01-02 15:04:05"),
-			strings.TrimSpace(f.Summary),
-			fmt.Sprint(len(f.TrafficBindings)), findingTrafficIDs(f),
-		})
-	}
-	w.Flush()
+	_ = json.Indent(&buf, raw, "", "  ")
+	buf.WriteByte('\n')
 	return buf.Bytes()
 }
 
-func findingTrafficIDs(f *db.DBFinding) string {
-	ids := make([]string, 0, len(f.TrafficBindings))
-	for _, b := range f.TrafficBindings {
-		ids = append(ids, fmt.Sprint(b.ID))
+func FindingsMarkdown(rows []db.FindingReportEntry, checks []db.TaskAuditCheck, generatedAt time.Time, zip bool) string {
+	var b strings.Builder
+	b.WriteString("# Сводный отчёт о находках\n\n")
+	fmt.Fprintf(&b, "- Сформирован %s\n- Всего находок — %d\n\n", generatedAt.Format(time.RFC3339), len(rows))
+	findingsSection(&b, rows, zip)
+	auditExceptions(&b, checks)
+	if !zip {
+		embeddedFindingFiles(&b, rows)
 	}
-	return strings.Join(ids, ",")
+	return b.String()
 }
 
-func findingTrafficMarkdown(f *db.DBFinding, attachments bool) string {
-	stale := f.Report != "" && f.EvidenceVersion != f.ReportEvidenceVersion
-	if len(f.TrafficBindings) == 0 && !stale {
-		return ""
-	}
-	var out strings.Builder
-	out.WriteString("\n## Связанные записи трафика\n\n")
-	fmt.Fprintf(&out, "Версия доказательств: %d; число привязок: %d.\n\n", f.EvidenceVersion, len(f.TrafficBindings))
-	if stale {
-		out.WriteString("Доказательства изменились; подробный отчёт требует обновления.\n\n")
-	}
-	for i, b := range f.TrafficBindings {
-		fmt.Fprintf(&out, "%d. **Доказательство #%d · %s** — `%s %s`, код ответа %d\n", i+1, b.ID, b.Role, b.Snapshot.Method, strings.ReplaceAll(b.Snapshot.URL, "`", "%60"), b.Snapshot.Status)
-		if b.Note != "" {
-			fmt.Fprintf(&out, "   %s\n", strings.ReplaceAll(b.Note, "\n", "\n   "))
+func FindingsCSV(rows []db.FindingReportEntry) []byte {
+	var b bytes.Buffer
+	b.WriteString("\xEF\xBB\xBF")
+	w := csv.NewWriter(&b)
+	_ = w.Write([]string{"ID", "Название", "Категория", "Серьёзность", "Статус", "Задача", "Время обнаружения",
+		"Затронутая версия", "Наблюдаемое поведение", "Число записей трафика", "ID доказательств трафика"})
+	for _, f := range rows {
+		ids := make([]string, 0, len(f.Traffic))
+		for _, evidence := range f.Traffic {
+			ids = append(ids, fmt.Sprint(evidence.ID))
 		}
-		if attachments {
-			fmt.Fprintf(&out, "   [Запрос](evidence/%d/%d/request.http) · [Ответ](evidence/%d/%d/response.http)\n", f.ID, b.ID, f.ID, b.ID)
+		record := []string{fmt.Sprint(f.ID), findingTitle(f), f.VulnClass, f.Severity, f.Status,
+			f.TaskDescription, f.CreatedAt.Format(time.RFC3339), f.Details.AffectedVersion, f.Details.Observed,
+			fmt.Sprint(len(ids)), strings.Join(ids, ",")}
+		for i, cell := range record {
+			if cell != "" && strings.ContainsRune("=+-@", rune(cell[0])) {
+				record[i] = "'" + cell
+			}
 		}
+		_ = w.Write(record)
 	}
-	out.WriteString("\n")
-	return out.String()
+	w.Flush()
+	return b.Bytes()
 }

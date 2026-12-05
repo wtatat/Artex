@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	TaskArchiveFormatVersion       = 3
+	TaskArchiveFormatVersion       = 7
 	TaskArchiveLegacyFormatVersion = 1
 	TaskArchiveLLMRecordsPath      = "database/llm_records.ndjson"
 )
@@ -593,6 +593,13 @@ func (d *DB) snapshotTaskArchive(taskID int64, llmRecords io.Writer) (*TaskArchi
 		{"task_asset_links", `SELECT * FROM task_asset_links WHERE task_id=$1 ORDER BY asset_id`, []any{taskID}},
 		{"task_llm_profiles", `SELECT * FROM task_llm_profiles WHERE task_id=$1 ORDER BY position`, []any{taskID}},
 		{"task_session_llm_profiles", `SELECT * FROM task_session_llm_profiles WHERE task_id=$1 ORDER BY session_key`, []any{taskID}},
+		{"task_audits", `SELECT * FROM task_audits WHERE task_id=$1`, []any{taskID}},
+		{"task_audit_checks", `SELECT * FROM task_audit_checks WHERE task_id=$1 ORDER BY position,id`, []any{taskID}},
+		{"task_audit_artifacts", `SELECT * FROM task_audit_artifacts WHERE task_id=$1 ORDER BY sha256`, []any{taskID}},
+		{"task_audit_attempts", `SELECT * FROM task_audit_attempts WHERE task_id=$1 ORDER BY id`, []any{taskID}},
+		{"task_audit_results", `SELECT * FROM task_audit_results WHERE task_id=$1 ORDER BY id`, []any{taskID}},
+		{"task_audit_observations", `SELECT * FROM task_audit_observations WHERE task_id=$1 ORDER BY id`, []any{taskID}},
+		{"task_audit_events", `SELECT * FROM task_audit_events WHERE task_id=$1 ORDER BY id`, []any{taskID}},
 		{"task_scope", `SELECT * FROM task_scope WHERE task_id=$1 ORDER BY id`, []any{taskID}},
 		{"findings", `SELECT * FROM findings WHERE task_id=$1 ORDER BY id`, []any{taskID}},
 		{"finding_traffic_bindings", `SELECT b.* FROM finding_traffic_bindings b JOIN findings f ON f.id=b.finding_id WHERE f.task_id=$1 ORDER BY b.finding_id,b.position,b.id`, []any{taskID}},

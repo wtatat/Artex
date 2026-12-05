@@ -127,6 +127,9 @@ func (s *Server) taskLLMResolutionHandler(w http.ResponseWriter, r *http.Request
 	}
 	sessions := map[string]taskLLMResolution{}
 	for key, id := range profiles {
+		if _, ok := taskSessionRole(key); !ok {
+			continue
+		}
 		p, err := s.m.pg.ProfileByID(id)
 		if err != nil {
 			writeErr(w, 500, err.Error())

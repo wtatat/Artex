@@ -2,12 +2,16 @@
 
 import * as React from "react";
 
-import { Card, CardContent } from "@/components/ui/card";
 import { ExplorationGraph } from "@/components/exploration-graph";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import type { Edge, TaskNode } from "@/lib/types";
 
-export function GraphTab({ taskId }: { taskId: string }) {
+import { AuditTracePanel } from "./audit-trace-panel";
+
+export function GraphTab({ taskId, requestedResultId }: { taskId: string; requestedResultId?: string }) {
+  const [mode, setMode] = React.useState<"exploration" | "trace">(requestedResultId ? "trace" : "exploration");
   const [nodes, setNodes] = React.useState<TaskNode[]>([]);
   const [edges, setEdges] = React.useState<Edge[]>([]);
   // 上一次图数据的签名:轮询拿到相同数据时跳过 setState,避免整图无谓重建(拖动时
@@ -45,11 +49,33 @@ export function GraphTab({ taskId }: { taskId: string }) {
     };
   }, [taskId]);
 
+  React.useEffect(() => {
+    if (requestedResultId) setMode("trace");
+  }, [requestedResultId]);
+
   return (
-    <Card>
-      <CardContent className="p-0">
-        <ExplorationGraph nodes={nodes} edges={edges} className="h-[72vh]" />
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant={mode === "exploration" ? "default" : "outline"}
+          size="sm"
+          onClick={() => setMode("exploration")}
+        >
+          Граф исследования
+        </Button>
+        <Button variant={mode === "trace" ? "default" : "outline"} size="sm" onClick={() => setMode("trace")}>
+          Трассировка аудита
+        </Button>
+      </div>
+      {mode === "exploration" ? (
+        <Card>
+          <CardContent className="p-0">
+            <ExplorationGraph nodes={nodes} edges={edges} className="h-[72vh]" />
+          </CardContent>
+        </Card>
+      ) : (
+        <AuditTracePanel taskId={taskId} requestedResultId={requestedResultId} />
+      )}
+    </div>
   );
 }

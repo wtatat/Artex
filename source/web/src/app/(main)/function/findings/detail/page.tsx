@@ -9,6 +9,7 @@ import { ArrowLeftIcon, ArrowUpRightIcon, ShieldAlertIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/copy-button";
+import { FindingReportPanel } from "@/components/finding-report-panel";
 import { FindingRetestPanel } from "@/components/finding-retest-panel";
 import { FindingTrafficPanel } from "@/components/finding-traffic-panel";
 import { Markdown } from "@/components/markdown";
@@ -154,6 +155,7 @@ function FindingDetailInner() {
         <TabsList>
           <TabsTrigger value="overview">Обзор</TabsTrigger>
           <TabsTrigger value="lineage">Граф связей</TabsTrigger>
+          <TabsTrigger value="report">Данные отчёта</TabsTrigger>
         </TabsList>
       </header>
 
@@ -326,6 +328,15 @@ function FindingDetailInner() {
         </TabsContent>
 
         {/* 链路图：从任务初始节点回溯到本漏洞节点的攻击链路 */}
+        <TabsContent value="report" className="mt-0">
+          <FindingReportPanel
+            key={`${id}:${contextTaskId}`}
+            findingId={id}
+            contextTask={contextTaskId || undefined}
+            evidenceVersion={finding.evidence_version ?? 0}
+            readOnly={finding.inherited}
+          />
+        </TabsContent>
         <TabsContent value="lineage" className="mt-0">
           <FindingLineageView findingId={finding.id} />
         </TabsContent>

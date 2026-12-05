@@ -40,6 +40,8 @@ import type {
   FindingDeepenResponse,
   FindingGroupsPage,
   FindingQuery,
+  FindingRegressionTemplate,
+  FindingReportDetails,
   FindingRetest,
   FindingStats,
   FindingStatus,
@@ -84,12 +86,25 @@ import type {
   TaskArchivePage,
   TaskAssetMutation,
   TaskAssetScopeMutation,
+  TaskAudit,
+  TaskAuditCheck,
+  TaskAuditCheckInput,
+  TaskAuditImportInput,
+  TaskAuditImportResult,
+  TaskAuditJournal,
+  TaskAuditPhase,
+  TaskAuditResponse,
+  TaskAuditTraceGraph,
   TaskCategory,
   TaskConstraint,
   TaskGoal,
   TaskLLMResolutions,
   TaskLLMResolution,
   TaskNode,
+  TaskReportMode,
+  TaskReportPreparation,
+  TaskReportPreparationResult,
+  TaskReportProfiles,
   TaskScopeRow,
   TaskTemplate,
   TgConnection,
@@ -111,6 +126,37 @@ import type {
 function getToken(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem("artex_token");
+}
+
+async function fetchReportDownload(path: string) {
+  const token = getToken();
+  const response = await fetch(path, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) {
+    const error = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(error?.error ?? `Не удалось получить отчёт (${response.status})`);
+  }
+  return response;
+}
+
+function taskReportExportPath(task: string, format: "md" | "zip", revision?: string) {
+  const query = new URLSearchParams({ task, format });
+  if (revision) query.set("revision", revision);
+  return `/api/report/export?${query}`;
+}
+
+async function saveReportDownload(response: Response, fallback: string) {
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const name = disposition.match(/filename="([^"]+)"/)?.[1] ?? fallback;
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export async function http<T>(path: string, init?: RequestInit): Promise<T> {
@@ -383,6 +429,73 @@ export const api = {
     }>(`/tasks/${id}/coverage`),
   // 资产覆盖图：范围内全部资产 + 连接用的根域名/公司节点，含 tested/in_scope。
   taskCoverageGraph: (id: string) => get<CoverageGraphData>(`/tasks/${id}/coverage-graph`),
+  taskAudit: (id: string) =>
+    get<TaskAuditResponse>(`/tasks/${id}/audit`).then((response) => ({
+      ...response,
+      checks: arr(response.checks),
+      history: arr(response.history),
+    })),
+  createTaskAuditCheck: (id: string, input: Required<Pick<TaskAuditCheckInput, "title">> & TaskAuditCheckInput) =>
+    post<TaskAuditCheck>(`/tasks/${id}/audit/checks`, input),
+  updateTaskAuditCheck: (id: string, checkId: number, input: TaskAuditCheckInput) =>
+    patch<TaskAuditCheck>(`/tasks/${id}/audit/checks/${checkId}`, input),
+  deleteTaskAuditCheck: (id: string, checkId: number) =>
+    del<{ deleted: number }>(`/tasks/${id}/audit/checks/${checkId}`),
+  transitionTaskAudit: (id: string, phase: TaskAuditPhase) => post<TaskAudit>(`/tasks/${id}/audit/phase`, { phase }),
+  reopenTaskAuditCheck: (id: string, checkId: number, reason: string) =>
+    post<TaskAudit>(`/tasks/${id}/audit/checks/${checkId}/reopen`, { reason }),
+  acceptTaskAuditGap: (id: string, checkId: number, reason: string) =>
+    post<TaskAuditCheck>(`/tasks/${id}/audit/checks/${checkId}/accept-gap`, { reason }),
+  completeTaskAudit: (id: string) => post<TaskAudit>(`/tasks/${id}/audit/complete`),
+  taskAuditJournal: (id: string, options: { limit?: number; before?: number; outcome?: string; current?: boolean; summary?: boolean } = {}) => {
+    const q = new URLSearchParams();
+    if (options.limit) q.set("limit", String(options.limit));
+    if (options.before) q.set("before", String(options.before));
+    if (options.outcome) q.set("outcome", options.outcome);
+    if (options.current) q.set("current", "1");
+    if (options.summary) q.set("summary", "1");
+    return get<TaskAuditJournal>(`/tasks/${id}/audit/journal?${q}`).then((response) => ({
+      ...response,
+      unperformed_checks: arr(response.unperformed_checks),
+      attempts: arr(response.attempts).map((attempt) => ({
+        ...attempt,
+        result: { ...attempt.result, observations: arr(attempt.result.observations) },
+      })),
+      artifacts: arr(response.artifacts),
+    }));
+  },
+  importTaskAuditResult: (id: string, input: TaskAuditImportInput) =>
+    post<TaskAuditImportResult>(`/tasks/${id}/audit/import`, input),
+  selectTaskAuditResult: (id: string, checkId: number, resultId: number) =>
+    post<TaskAuditCheck>(`/tasks/${id}/audit/checks/${checkId}/select-result`, {result_id: resultId}),
+  auditEvidenceNode: (id: string, node: string) => get<unknown>(`/tasks/${id}/audit/nodes/${encodeURIComponent(node)}`),
+  taskAuditTraceGraph: (id: string, resultId?: number) =>
+    get<TaskAuditTraceGraph>(`/tasks/${id}/audit/trace-graph${resultId ? `?result_id=${resultId}` : ""}`),
+  updateTaskAuditContext: (id: string, currentAppVersion: string, reason = "") =>
+    put<TaskAudit>(`/tasks/${id}/audit/context`, { current_app_version: currentAppVersion, reason }),
+  downloadTaskAuditArtifact: async (id: string, sha256: string, filename: string) => {
+    if (MOCK) return;
+    const token = getToken();
+    const response = await fetch(`/api/tasks/${id}/audit/artifacts/${sha256}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!response.ok) {
+      let message = `artifact: ${response.status}`;
+      try {
+        const payload = (await response.json()) as { error?: string };
+        if (payload.error) message = payload.error;
+      } catch {
+        // Keep the HTTP status fallback.
+      }
+      throw new Error(message);
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
   // 全局 llm_usage 聚合（仪表盘新版 token 视图）：按 profile 总量 + 按天分桶。
   usageStats: (days = 365) => get<UsageStats>(`/tokens/usage?days=${days}`),
   // ---- 目标管理（总览）----
@@ -575,29 +688,30 @@ export const api = {
     } else if (opts.scope === "filtered" && opts.filters) {
       for (const [k, v] of findingFilterParams(opts.filters)) p.set(k, v);
     }
-    const token = getToken();
-    const r = await fetch(`/api/exploration/findings/export?${p.toString()}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-    if (!r.ok) throw new Error(`export: ${r.status}`);
-    const blob = await r.blob();
-    // 文件名优先取后端 Content-Disposition,取不到则用默认名。
-    const disp = r.headers.get("Content-Disposition") ?? "";
-    const m = disp.match(/filename="?([^"]+)"?/);
-    const filename = m?.[1] ?? `findings-export`;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    const response = await fetchReportDownload(`/api/exploration/findings/export?${p}`);
+    await saveReportDownload(response, "findings-export");
   },
   getFinding: (id: string, contextTaskId?: string) =>
     get<Finding>(
       `/exploration/findings/${id}${contextTaskId ? `?context_task=${encodeURIComponent(contextTaskId)}` : ""}`,
     ),
+  findingReportDetails: (id: string, contextTask?: string) =>
+    get<FindingReportDetails>(
+      `/exploration/findings/${id}/report-details${contextTask ? `?context_task=${encodeURIComponent(contextTask)}` : ""}`,
+    ),
+  saveFindingReportDetails: (
+    id: string,
+    details: FindingReportDetails,
+    evidenceVersion: number | undefined,
+    contextTask?: string,
+  ) =>
+    http<FindingReportDetails>(
+      `/exploration/findings/${id}/report-details${contextTask ? `?context_task=${encodeURIComponent(contextTask)}` : ""}`,
+      { method: "PUT", body: JSON.stringify({ ...details, expected_evidence_version: evidenceVersion }) },
+    ),
+  findingRegressionTemplates: () => get<FindingRegressionTemplate[]>("/exploration/findings/regression-templates"),
+  saveFindingRegressionTemplate: (template: Omit<FindingRegressionTemplate, "id">, preview = false) =>
+    post<FindingRegressionTemplate>("/exploration/findings/regression-templates", { ...template, preview }),
   findingTraffic: (id: string, contextTask?: string) =>
     get<FindingTraffic>(
       `/exploration/findings/${id}/traffic${contextTask ? `?context_task=${encodeURIComponent(contextTask)}` : ""}`,
@@ -893,14 +1007,36 @@ export const api = {
     ).then((r) => ({ ...r, deliveries: arr(r.deliveries) }));
   },
   notifyRetryDelivery: (id: number) => post<{ ok: boolean }>(`/notify/deliveries/${id}/retry`),
-  report: async (task?: string) => {
+  taskReportPreparation: (task: string, session?: string, signal?: AbortSignal) =>
+    http<TaskReportPreparation>(
+      `/tasks/${task}/report/preparation${session ? `?session=${encodeURIComponent(session)}` : ""}`,
+      { signal },
+    ),
+  setTaskReportProfiles: (task: string, preferences: TaskReportProfiles, signal?: AbortSignal) =>
+    http<TaskReportProfiles>(`/tasks/${task}/report/profiles`, { method: "PUT", body: JSON.stringify(preferences), signal }),
+  prepareTaskReport: (task: string, mode: TaskReportMode, artifactSHA256: string[], session?: string, signal?: AbortSignal) =>
+    http<TaskReportPreparationResult>(`/tasks/${task}/report/preparation`, {
+      method: "POST",
+      body: JSON.stringify({ mode, artifact_sha256: artifactSHA256, session }),
+      signal,
+    }),
+  report: async (task?: string, revision?: string) => {
     if (MOCK) return mockReport(task);
     const token = getToken();
-    const r = await fetch(`/api/report${tq(task)}`, {
+    const query = new URLSearchParams();
+    if (task) query.set("task", task);
+    if (revision) query.set("revision",revision);
+    const r = await fetch(`/api/report?${query}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!r.ok) throw new Error(`report: ${r.status}`);
     return r.text();
+  },
+  exportTaskReport: (task: string, format: "md" | "zip", revision?: string) =>
+    fetchReportDownload(taskReportExportPath(task, format, revision)),
+  downloadTaskReport: async (task: string, format: "md" | "zip", revision?: string) => {
+    const response = await fetchReportDownload(taskReportExportPath(task, format, revision));
+    await saveReportDownload(response, `report-${task}.${format}`);
   },
   chatMentions: (kind: string, query: string, signal?: AbortSignal, cursor = "") =>
     http<{ items: ChatMention[]; next_cursor?: string }>(

@@ -10,6 +10,7 @@ import {
   CircleSlashIcon,
   CircleXIcon,
   ClockIcon,
+  FileTextIcon,
   HistoryIcon,
   Loader2Icon,
   PaperclipIcon,
@@ -478,7 +479,13 @@ function WorkerAssetBadge({ assets }: { assets: IntentAsset[] }) {
   );
 }
 
-export function SessionsTab({ taskId }: { taskId: string }) {
+export function SessionsTab({
+  taskId,
+  onOpenReport,
+}: {
+  taskId: string;
+  onOpenReport: (session: string) => void;
+}) {
   const approvalFocus = useApprovalFocus({ taskId });
   const [selectedSessionId, setActiveId] = React.useState(MAIN_ID);
   const focusSession = React.useMemo<Session | undefined>(() => {
@@ -1796,6 +1803,17 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                       : activeResolution.reason || "Конфигурация LLM отсутствует"}
                   </TooltipContent>
                 </Tooltip>
+              )}
+              {!MOCK && !active.inherited && active.role !== "system" && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Подготовить отчёт из чата"
+                  title="Подготовить отчёт с моделью этого чата"
+                  onClick={() => onOpenReport(activeModelKey)}
+                >
+                  <FileTextIcon />
+                </Button>
               )}
               {activeAssets && activeAssets.length > 0 && <WorkerAssetBadge assets={activeAssets} />}
               {active.inherited && active.source_task_id && (

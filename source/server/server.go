@@ -10,7 +10,6 @@ import (
 	"net"
 	"net/http"
 	"net/url"
-	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -738,6 +737,24 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/task-archives/delete/batch", s.deleteTaskArchivesBatch)
 	mux.HandleFunc("GET /api/tasks/{id}/coverage", s.taskCoverage)
 	mux.HandleFunc("GET /api/tasks/{id}/coverage-graph", s.taskCoverageGraph)
+	mux.HandleFunc("GET /api/tasks/{id}/report/preparation", s.taskReportPreparation)
+	mux.HandleFunc("PUT /api/tasks/{id}/report/profiles", s.updateTaskReportProfiles)
+	mux.HandleFunc("POST /api/tasks/{id}/report/preparation", s.prepareTaskReport)
+	mux.HandleFunc("GET /api/tasks/{id}/audit", s.getTaskAudit)
+	mux.HandleFunc("POST /api/tasks/{id}/audit/phase", s.transitionTaskAudit)
+	mux.HandleFunc("POST /api/tasks/{id}/audit/complete", s.completeTaskAudit)
+	mux.HandleFunc("POST /api/tasks/{id}/audit/checks", s.createTaskAuditCheck)
+	mux.HandleFunc("PATCH /api/tasks/{id}/audit/checks/{checkID}", s.updateTaskAuditCheck)
+	mux.HandleFunc("DELETE /api/tasks/{id}/audit/checks/{checkID}", s.deleteTaskAuditCheck)
+	mux.HandleFunc("POST /api/tasks/{id}/audit/checks/{checkID}/select-result", s.selectTaskAuditResult)
+	mux.HandleFunc("POST /api/tasks/{id}/audit/checks/{checkID}/reopen", s.reopenTaskAuditCheck)
+	mux.HandleFunc("POST /api/tasks/{id}/audit/checks/{checkID}/accept-gap", s.acceptTaskAuditGap)
+	mux.HandleFunc("GET /api/tasks/{id}/audit/journal", s.getTaskAuditJournal)
+	mux.HandleFunc("POST /api/tasks/{id}/audit/import", s.importTaskAuditResult)
+	mux.HandleFunc("GET /api/tasks/{id}/audit/trace-graph", s.getTaskAuditTraceGraph)
+	mux.HandleFunc("PUT /api/tasks/{id}/audit/context", s.updateTaskAuditContext)
+	mux.HandleFunc("GET /api/tasks/{id}/audit/nodes/{nodeID}", s.auditEvidenceNode)
+	mux.HandleFunc("GET /api/tasks/{id}/audit/artifacts/{sha256}", s.downloadTaskAuditArtifact)
 	mux.HandleFunc("GET /api/tasks/{id}/asset-refs", s.taskAssetRefs)
 	mux.HandleFunc("POST /api/tasks/{id}/assets", s.attachTaskAssets)
 	mux.HandleFunc("DELETE /api/tasks/{id}/assets/{assetID}", s.detachTaskAsset)
@@ -795,7 +812,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/exploration/findings/groups", s.findingGroups)
 	mux.HandleFunc("GET /api/exploration/findings/asset-tree", s.findingAssetTree)
 	mux.HandleFunc("GET /api/exploration/findings/stats", s.findingStats)
-	mux.HandleFunc("GET /api/exploration/findings/export", s.findingsExport)
+	s.registerFindingReports(mux)
 	s.registerFindingTraffic(mux)
 	mux.HandleFunc("GET /api/exploration/findings/{id}", s.getFinding)
 	mux.HandleFunc("GET /api/exploration/findings/{id}/lineage", s.findingLineage)
@@ -856,6 +873,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/telegram/connections/{id}/test", s.tgTestConnection)
 
 	mux.HandleFunc("GET /api/report", s.getReport)
+	mux.HandleFunc("GET /api/report/export", s.exportTaskReport)
 	mux.HandleFunc("GET /api/chat/mentions", s.searchChatMentions)
 	mux.HandleFunc("POST /api/chat", s.chat)
 	mux.HandleFunc("POST /api/chat/upload", s.chatUpload) // 方式1 文件上传:落到会话/任务工作目录 uploads/
@@ -2177,66 +2195,44 @@ func (s *Server) findingsExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fs, err := s.m.pg.ListFindingsForExport(filter, ids)
+	if format != "md-single" && format != "md-zip" && format != "csv" && format != "json" {
+		writeErr(w, 400, "Неизвестный формат экспорта")
+		return
+	}
+	rows, err := s.m.pg.ListFindingsForExport(r.Context(), filter, ids)
 	if err != nil {
 		writeErr(w, 500, err.Error())
 		return
 	}
-
-	stage, err := os.MkdirTemp("", "artex-finding-export-")
-	if err != nil {
-		writeErr(w, 500, err.Error())
-		return
-	}
-	defer os.RemoveAll(stage)
-	if err = s.evidenceStore().StageFindingsExport(r.Context(), fs, stage, format == "md-zip"); err != nil {
-		evidenceError(w, err)
-		return
-	}
+	rows = report.PortableFindings(rows)
 	now := time.Now()
-	stamp := now.Format("20060102-150405")
-	setDownload := func(contentType, filename string) {
-		w.Header().Set("Content-Type", contentType)
-		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, filename))
-	}
-
+	name := "findings-" + now.Format("20060102-150405")
 	switch format {
-	case "md-single":
-		setDownload("text/markdown; charset=utf-8", "findings-"+stamp+".md")
-		_, _ = w.Write([]byte(report.FindingsMarkdown(fs, now)))
-	case "md-zip":
-		path := filepath.Join(stage, "findings.zip")
-		if err := buildFindingsEvidenceZip(path, fs, stage, now); err != nil {
-			writeErr(w, 500, err.Error())
-			return
+	case "csv":
+		setReportDownload(w, "text/csv; charset=utf-8", name+".csv")
+		_, _ = w.Write(report.FindingsCSV(rows))
+	case "json":
+		setReportDownload(w, "application/json; charset=utf-8", name+".json")
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(rows)
+	default:
+		taskIDs := make([]int64, 0)
+		seen := map[int64]bool{}
+		for _, f := range rows {
+			if f.TaskID != nil && !seen[*f.TaskID] {
+				taskIDs = append(taskIDs, *f.TaskID)
+				seen[*f.TaskID] = true
+			}
 		}
-		file, err := os.Open(path)
+		checks, err := s.m.pg.FindingReportExceptions(r.Context(), taskIDs)
 		if err != nil {
 			writeErr(w, 500, err.Error())
 			return
 		}
-		defer file.Close()
-		setDownload("application/zip", "findings-"+stamp+".zip")
-		http.ServeContent(w, r, "findings.zip", now, file)
-	case "csv":
-		setDownload("text/csv; charset=utf-8", "findings-"+stamp+".csv")
-		_, _ = w.Write(report.FindingsCSV(fs))
-	case "json":
-		assets := s.resolveFindingAssets(fs)
-		out := make([]FindingDTO, 0, len(fs))
-		for _, f := range fs {
-			for i := range f.TrafficBindings {
-				f.TrafficBindings[i].Snapshot.ReqHead = ""
-				f.TrafficBindings[i].Snapshot.RespHead = ""
-			}
-			out = append(out, findingFromDB(f, assets))
-		}
-		setDownload("application/json; charset=utf-8", "findings-"+stamp+".json")
-		enc := json.NewEncoder(w)
-		enc.SetIndent("", "  ")
-		_ = enc.Encode(out)
-	default:
-		writeErr(w, 400, "bad format: "+format)
+		zipped := format == "md-zip"
+		md := report.FindingsMarkdown(rows, checks, now, zipped)
+		serveReportExport(w, r, name, md, rows, zipped)
 	}
 }
 
@@ -3937,21 +3933,37 @@ func (s *Server) getReport(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 404, "no active task")
 		return
 	}
-	findings, _ := t.Store.ListByKind(db.KindFinding, 1000) // 纯漏洞（事实是独立的 KindFact，不进报告）
-	counts := map[string]int{}
-	for _, ty := range []string{"root_domain", "ip", "subdomain", "app", "service", "endpoint"} {
-		ns, _ := s.m.Assets().QueryByType(ty, 100000, 0)
-		if len(ns) > 0 {
-			counts[ty] = len(ns)
+	taskID, _ := parseTaskID(t.ID)
+	var md string
+	var err error
+	if r.URL.Query().Has("revision") {
+		revision, parseErr := strconv.ParseInt(r.URL.Query().Get("revision"), 10, 64)
+		if parseErr != nil || revision <= 0 {
+			writeErr(w, 400, "Некорректная версия отчёта")
+			return
+		}
+		md, err = s.m.PG().TaskAuditReportRevision(taskID, revision, report.Markdown)
+	} else {
+		var found bool
+		md, found, err = s.m.PG().PublishedTaskAuditReport(taskID)
+		if err == nil && !found {
+			_, md, err = s.renderTaskReport(t, false)
 		}
 	}
-	md := report.Markdown(report.Input{
-		Title: t.Description, Goal: t.Goal, GeneratedAt: time.Now(),
-		AssetCounts: counts, Findings: findings,
-	})
+	if err != nil {
+		writeTaskAuditError(w, err)
+		return
+	}
 	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
-	w.WriteHeader(200)
 	_, _ = w.Write([]byte(md))
+}
+
+func (s *Server) renderTaskReport(t *Task, finalize bool) (*db.TaskAudit, string, error) {
+	taskID, err := parseTaskID(t.ID)
+	if err != nil {
+		return nil, "", err
+	}
+	return s.m.PG().TaskAuditReport(taskID, finalize, report.Markdown)
 }
 
 func (s *Server) getAudit(w http.ResponseWriter, r *http.Request) {

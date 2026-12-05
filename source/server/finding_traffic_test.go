@@ -205,8 +205,9 @@ func TestFindingTrafficAPIAndExport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	binaries := 0
-	linked := false
+	evidenceName := fmt.Sprintf("evidence/finding-%d.md", f.FindingID)
+	var linked bool
+	var recorded string
 	for _, entry := range archive.File {
 		r, err := entry.Open()
 		if err != nil {
@@ -217,32 +218,42 @@ func TestFindingTrafficAPIAndExport(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if strings.HasSuffix(entry.Name, "/response.bin") {
-			binaries++
-			if !bytes.Equal(raw, body) {
-				t.Fatal("export changed binary")
-			}
+		if strings.HasSuffix(entry.Name, ".bin") || strings.HasSuffix(entry.Name, ".http") || bytes.Contains(raw, body) {
+			t.Fatalf("raw capture included in report: %s", entry.Name)
 		}
-		if strings.HasSuffix(entry.Name, ".md") && bytes.Contains(raw, []byte(fmt.Sprintf("evidence/%d/%d/", f.FindingID, third))) {
-			linked = true
+		switch entry.Name {
+		case "report.md":
+			linked = strings.Contains(string(raw), "("+evidenceName+")")
+		case evidenceName:
+			recorded = string(raw)
 		}
 	}
-	if binaries != 3 || !linked {
-		t.Fatalf("missing attachments/links: %d %v", binaries, linked)
+	for _, binding := range list.Bindings {
+		if !strings.Contains(recorded, fmt.Sprintf("| #%d |", binding.ID)) {
+			t.Fatalf("missing evidence metadata for #%d", binding.ID)
+		}
+	}
+	if !linked {
+		t.Fatal("report has no link to the portable evidence")
 	}
 	// Reports can use snapshots with capture stopped and original rows gone.
 	result, err := s.toolGetFindingTraffic().Call(context.Background(), json.RawMessage(fmt.Sprintf(`{"finding_id":"%d"}`, f.FindingID)), nil)
 	if err != nil || !strings.Contains(result.Flatten(), "proof note") {
 		t.Fatal(result, err)
 	}
-	// Corrupt body must fail before an attachment response is sent.
+	// The private body download still performs integrity checks. The report
+	// uses only the saved metadata and keeps working with a missing body.
 	snap := list.Bindings[0].Snapshot
 	path := filepath.Join(s.m.dir, "evidence", "blobs", snap.RespHash[:2], snap.RespHash+".bin")
 	if err = os.WriteFile(path, []byte("corrupt"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if w = req("GET", exportURL, ""); w.Code < 400 || strings.Contains(w.Header().Get("Content-Type"), "zip") {
-		t.Fatal("corrupt export returned an attachment", w.Code)
+	damaged := fmt.Sprintf("%s/%d/body?side=response&download=1", base, list.Bindings[0].ID)
+	if w = req("GET", damaged, ""); w.Code < 400 || w.Header().Get("Content-Disposition") != "" {
+		t.Fatal("corrupt private body returned an attachment", w.Code)
+	}
+	if w = req("GET", exportURL, ""); w.Code != 200 {
+		t.Fatal("metadata report failed", w.Code, w.Body)
 	}
 }
 

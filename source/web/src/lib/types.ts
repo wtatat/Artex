@@ -41,6 +41,279 @@ export interface Task {
   coverage_enabled?: boolean; // 资产覆盖度功能开关(创建时定,默认开)；false=不计算/不展示覆盖度
 }
 
+export type TaskAuditPhase = "planning" | "evidence_collection" | "review";
+export type TaskAuditCheckStatus = "pending" | "in_progress" | "completed" | "not_applicable" | "blocked";
+export type TaskAuditEvidenceKind = "url" | "finding" | "node" | "traffic" | "file";
+
+export interface TaskAuditEvidenceRef {
+  kind: TaskAuditEvidenceKind;
+  ref: string;
+  label?: string;
+}
+
+export interface TaskAuditCheck {
+  id: number;
+  task_id: number;
+  title: string;
+  wstg_id: string;
+  expected_result: string;
+  actual_result: string;
+  status: TaskAuditCheckStatus;
+  status_reason: string;
+  evidence_refs: TaskAuditEvidenceRef[];
+  gap_reason: string;
+  gap_accepted_at?: string;
+  selected_result_id?: number;
+  position: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskAuditCheckInput {
+  title?: string;
+  wstg_id?: string;
+  expected_result?: string;
+  actual_result?: string;
+  status?: TaskAuditCheckStatus;
+  status_reason?: string;
+  evidence_refs?: TaskAuditEvidenceRef[];
+}
+
+export interface TaskAuditEvent {
+  has_report?: boolean;
+  id: number;
+  task_id: number;
+  check_id?: number;
+  action: string;
+  reason: string;
+  before?: Record<string, unknown>;
+  after?: Record<string, unknown>;
+  actor: string;
+  created_at: string;
+}
+
+export interface TaskAudit {
+  task_id: number;
+  phase: TaskAuditPhase;
+  completed_at?: string;
+  current_app_version: string;
+  created_at: string;
+  updated_at: string;
+  checks: TaskAuditCheck[];
+  coverage: {
+    total: number;
+    applicable: number;
+    completed: number;
+    not_applicable: number;
+    blocked: number;
+    pct: number | null;
+  };
+  completion: { ready: boolean; blockers: string[] };
+}
+
+export interface TaskAuditResponse extends TaskAudit {
+  history: TaskAuditEvent[];
+}
+
+export type TaskAuditAttemptOutcome = "no_deviation" | "deviation_found" | "execution_failed" | "not_performed" | "recorded";
+export type TaskAuditObservationStance = "supports" | "contradicts" | "hypothesis";
+
+export interface TaskAuditArtifactInput {
+  name: string;
+  media_type: string;
+  content_base64: string;
+}
+
+export interface TaskAuditObservationInput {
+  stance: TaskAuditObservationStance;
+  observation: string;
+  basis: string;
+  artifact_basis: string;
+  artifact: TaskAuditArtifactInput;
+}
+
+export interface TaskAuditImportInput {
+  check_id: number;
+  source: string;
+  external_result_id: string;
+  run_id: string;
+  app_version: string;
+  test_role: string;
+  outcome: TaskAuditAttemptOutcome;
+  conclusion: string;
+  check_basis: string;
+  run_basis: string;
+  observations: TaskAuditObservationInput[];
+}
+
+export interface TaskAuditArtifact {
+  task_id: number;
+  sha256: string;
+  name: string;
+  media_type: string;
+  size_bytes: number;
+  created_at: string;
+}
+
+export interface TaskAuditObservation {
+  id: number;
+  result_id: number;
+  stance: TaskAuditObservationStance;
+  observation: string;
+  basis: string;
+  artifact_sha256: string;
+  artifact_basis: string;
+  created_at: string;
+  artifact?: TaskAuditArtifact;
+  evidence_ref?: TaskAuditEvidenceRef;
+}
+
+export interface TaskAuditResult {
+  selected: boolean;
+  id: number;
+  task_id: number;
+  attempt_id: number;
+  check_id: number;
+  check_title: string;
+  wstg_id: string;
+  conclusion: string;
+  check_basis: string;
+  created_at: string;
+  is_current_version: boolean;
+  observations: TaskAuditObservation[];
+}
+
+export interface TaskAuditAttempt {
+  id: number;
+  task_id: number;
+  check_id: number;
+  source: string;
+  external_result_id: string;
+  run_id: string;
+  app_version: string;
+  test_role: string;
+  outcome: TaskAuditAttemptOutcome;
+  basis: string;
+  created_at: string;
+  is_current_version: boolean;
+  result: TaskAuditResult;
+}
+
+export interface TaskAuditJournal {
+  next_before?: number;
+  matching: number;
+  artifact_count: number;
+  outcome_counts?: Partial<Record<TaskAuditAttemptOutcome, number>>;
+  unperformed_checks: {id: number; title: string}[];
+  task_id: number;
+  current_app_version: string;
+  attempts: TaskAuditAttempt[];
+  artifacts: TaskAuditArtifact[];
+}
+
+export interface TaskReportProfiles {
+  summary_profile_id: number | null;
+  draft_profile_id: number | null;
+}
+
+export interface TaskReportSource extends TaskAuditArtifact {
+  format: "JSON" | "XML";
+  result_id: number;
+  trace_url: string;
+}
+
+export interface TaskReportPreparation {
+  profiles: TaskReportProfiles;
+  summary: TaskLLMResolution;
+  draft: TaskLLMResolution;
+  artifacts: TaskReportSource[];
+  max_files: number;
+}
+
+export interface TaskReportCall {
+  profile: TaskLLMResolution;
+  input_estimate: number;
+  usage: {
+    input_tokens: number;
+    output_tokens: number;
+    cache_read_tokens: number;
+    cache_write_tokens: number;
+  };
+  usage_reported: boolean;
+}
+
+export interface TaskReportFile {
+  source: TaskReportSource;
+  summary: {
+    format: "JSON" | "XML";
+    result_type?: string;
+    total_records: number;
+    included_records: number;
+    omitted_records: number;
+    records?: { record: number; fields: Record<string, string> }[];
+    warnings?: { level: "critical" | "error" | "warning"; text: string }[];
+    omitted_warnings: number;
+    parse_error?: string;
+  };
+  model_summary?: string;
+  summary_call?: TaskReportCall;
+  summary_error?: string;
+  draft?: string;
+}
+
+export type TaskReportMode = "preview" | "summaries" | "draft";
+
+export interface TaskReportPreparationResult {
+  files: TaskReportFile[];
+  raw_input_estimate: number;
+  compact_input_estimate: number;
+  draft_call?: TaskReportCall;
+  draft_error?: string;
+  markdown?: string;
+}
+
+export interface TaskAuditImportResult {
+  attempt: TaskAuditAttempt;
+  idempotent: boolean;
+  artifact_sha256: string[];
+}
+
+export interface TaskAuditTraceNode {
+  id: string;
+  kind: "result" | "check" | "attempt" | "observation" | "artifact" | "reference";
+  evidence_ref?: TaskAuditEvidenceRef;
+  label: string;
+  state: string;
+  ref_id?: number;
+  run_id?: string;
+  app_version?: string;
+  test_role?: string;
+  is_current_version: boolean;
+  stance?: TaskAuditObservationStance;
+  sha256?: string;
+  media_type?: string;
+  size_bytes?: number;
+}
+
+export interface TaskAuditTraceEdge {
+  id: string;
+  source: string;
+  target: string;
+  relation: "produced" | "verifies" | "supports" | "contradicts" | "hypothesis" | "source";
+  rationale: string;
+}
+
+export interface TaskAuditTraceGraph {
+  task_id: number;
+  current_app_version: string;
+  nodes: TaskAuditTraceNode[];
+  edges: TaskAuditTraceEdge[];
+  supporting: TaskAuditObservation[];
+  contradicting: TaskAuditObservation[];
+  hypotheses: TaskAuditObservation[];
+  result_ids: number[];
+}
+
 export interface TaskCategory {
   id: number;
   name: string;
@@ -513,6 +786,30 @@ export interface Finding {
   ts: string;
 }
 
+export interface FindingRegressionTest {
+  verification: string;
+  test_url: string;
+  code_version: string;
+}
+
+export interface FindingRegressionTemplate extends FindingRegressionTest {
+  id: number;
+  name: string;
+}
+
+export interface FindingReportDetails extends FindingRegressionTest {
+  affected_version: string;
+  expected: string;
+  observed: string;
+  evidence: string;
+  impact: string;
+  remediation: string;
+  cvss?: { version: string; vector: string; score: number | null };
+  cvss_reason: string;
+  fixture?: unknown;
+  evidence_version?: number;
+}
+
 // FindingsPage 是发现列表的服务端分页响应。
 export interface FindingsPage {
   items: Finding[];
@@ -681,7 +978,7 @@ export interface TaskLLMResolution {
   name: string;
   format: string;
   model: string;
-  source: "task_chain" | "agent_binding" | "global_profile" | "environment" | "global" | "chat";
+  source: "task_chain" | "agent_binding" | "global_profile" | "environment" | "global" | "chat" | "purpose";
   available: boolean;
   reason?: string;
 }

@@ -9,14 +9,17 @@ import remarkGfm from "remark-gfm";
 const components: Components = {
   h1: ({ node, ...p }) => <div className="mt-2.5 text-base font-semibold" {...p} />,
   h2: ({ node, ...p }) => <div className="mt-2 text-sm font-semibold" {...p} />,
-  h3: ({ node, ...p }) => <div className="mt-1.5 text-sm font-medium text-foreground/90" {...p} />,
+  h3: ({ node, children, ...p }) => {
+    const id = typeof children === "string" && /^(?:E-F|Fixture-F)\d+$/.test(children) ? children.toLowerCase() : undefined;
+    return <h3 id={id} className="mt-1.5 text-sm font-medium text-foreground/90" {...p}>{children}</h3>;
+  },
   h4: ({ node, ...p }) => <div className="mt-1.5 text-sm font-medium text-foreground/90" {...p} />,
   p: ({ node, ...p }) => <p className="leading-relaxed" {...p} />,
   ul: ({ node, ...p }) => <ul className="my-1 list-disc space-y-0.5 pl-5" {...p} />,
   ol: ({ node, ...p }) => <ol className="my-1 list-decimal space-y-0.5 pl-5" {...p} />,
   strong: ({ node, ...p }) => <strong className="font-semibold" {...p} />,
   a: ({ node, ...p }) => (
-    <a className="text-primary underline underline-offset-2" target="_blank" rel="noreferrer" {...p} />
+    <a className="text-primary underline underline-offset-2" target={p.href?.startsWith("#") ? undefined : "_blank"} rel="noreferrer" {...p} />
   ),
   hr: () => <hr className="my-2 border-border" />,
   blockquote: ({ node, ...p }) => (
